@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Manage Users | ARETE Stay.Ahead{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 brand mb-0">Manage users</h1>
+    <a href="{{ url_for('dashboard.home') }}" class="btn btn-outline-dark btn-sm">Back to dashboard</a>
+</div>
+
+<div class="card card-body mb-4">
+    <h2 class="h6 mb-3">Create user</h2>
+    <form method="post" action="{{ url_for('admin.create_user') }}" class="row g-2" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="col-md-2"><input class="form-control" name="login_id" placeholder="Login ID" required></div>
+        <div class="col-md-3"><input class="form-control" name="name" placeholder="Full name" required></div>
+        <div class="col-md-3"><input class="form-control" name="email" type="email" placeholder="Email" required></div>
+        <div class="col-md-2">
+            <select class="form-select" name="role" required>
+                {% for r in roles %}<option value="{{ r }}">{{ r }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2"><button class="btn btn-dark w-100" type="submit">Create</button></div>
+    </form>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-sm align-middle">
+        <thead><tr><th>Login ID</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th></tr></thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td>{{ u.login_id }}</td><td>{{ u.name }}</td><td>{{ u.email }}</td>
+                <td>{{ u.role }}</td><td>{{ u.status }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

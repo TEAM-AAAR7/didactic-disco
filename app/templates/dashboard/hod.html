@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}HOD Dashboard | ARETE Stay.Ahead{% endblock %}
+
+{% block content %}
+<h1 class="h3 brand mb-1">HOD Dashboard</h1>
+<p class="text-secondary">Signed in as {{ current_user.name }} ({{ current_user.role }})</p>
+<a href="{{ url_for('auth.logout') }}" class="btn btn-outline-dark btn-sm">Log out</a>
+<a href="{{ url_for('admin.users') }}" class="btn btn-dark btn-sm">Manage users
+    
+</a>
+<a href="{{ url_for('auth.change_password') }}" class="btn btn-outline-dark btn-sm">Change password</a>
+{% endblock %}

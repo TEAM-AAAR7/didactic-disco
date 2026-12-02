@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Login | ARETE Stay.Ahead{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+  <div class="col-12 col-sm-8 col-md-5 col-lg-4">
+    <h1 class="h3 brand mb-1">ARETE Stay.Ahead</h1>
+    <p class="text-secondary mb-4">Sign in to continue</p>
+
+    <form method="post" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label for="login_id" class="form-label">Login ID</label>
+        <input type="text" class="form-control" id="login_id" name="login_id"
+               autocomplete="username" required autofocus>
+      </div>
+      <div class="mb-3">
+        <label for="password" class="form-label">Password</label>
+        <input type="password" class="form-control" id="password" name="password"
+               autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn btn-dark w-100">Log in</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

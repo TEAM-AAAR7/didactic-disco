@@ -1,0 +1,39 @@
+from flask import Flask, request, redirect, url_for
+from flask_login import current_user
+from app.extensions import db, migrate, login_manager, csrf
+from app.blueprints.auth.routes import auth_bp
+from app.blueprints.dashboard.routes import dashboard_bp
+from app.models.user import User
+from app.blueprints.admin.routes import admin_bp
+
+def create_app():
+    app = Flask(__name__)
+    app.config["SECRET_KEY"] = "dev-change-this-later"
+    app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///arete.db"
+    app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+    app.config.from_object("config.Config")
+    
+
+    db.init_app(app)
+    migrate.init_app(app, db)
+    login_manager.init_app(app)
+    csrf.init_app(app)
+
+    login_manager.login_view = "auth.login"
+
+    @login_manager.user_loader
+    def load_user(user_id):
+        return db.session.get(User, int(user_id))
+
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(dashboard_bp)
+    app.register_blueprint(admin_bp)
+
+    @app.before_request
+    def force_password_change():
+        if current_user.is_authenticated and current_user.must_change_password:
+            allowed = ("auth.change_password", "auth.logout", "static")
+            if request.endpoint and request.endpoint not in allowed:
+                return redirect(url_for("auth.change_password"))
+
+    return app
