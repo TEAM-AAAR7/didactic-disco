@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design preview</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .swatches { display: flex; gap: 12px; flex-wrap: wrap; }
+    .sw { width: 110px; font-size: 0.8rem; }
+    .sw div { height: 56px; border-radius: 8px; border: 1px solid var(--line); margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <header class="ar-nav">
+    <div class="ar-nav__inner">
+      <a class="ar-brand" href="#">ARETE <span>Stay.Ahead</span></a>
+      <nav class="ar-nav__links">
+        <a class="ar-link" href="#">Dashboard</a>
+        <a class="ar-link" href="#">Users</a>
+        <span class="ar-user">Sample Name · HOD</span>
+        <button class="ar-link" type="button">Log out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="ar-container">
+    <h1 class="ar-title">Design preview</h1>
+    <p class="ar-sub">Sample content only. Edit app\static\css\style.css and refresh.</p>
+
+    <div class="ar-alert ar-alert--success">Success message</div>
+    <div class="ar-alert ar-alert--danger">Error message</div>
+    <div class="ar-alert ar-alert--info">Information message</div>
+
+    <div class="ar-stats">
+      <div class="ar-stat"><div class="ar-stat__label">Students</div><div class="ar-stat__value">120</div></div>
+      <div class="ar-stat"><div class="ar-stat__label">Lecturers</div><div class="ar-stat__value">8</div></div>
+      <div class="ar-stat"><div class="ar-stat__label">Attendance</div><div class="ar-stat__value">86%</div></div>
+      <div class="ar-stat"><div class="ar-stat__label">At risk</div><div class="ar-stat__value">7</div></div>
+    </div>
+
+    <div class="ar-card">
+      <h2 class="ar-h2">Buttons and badges</h2>
+      <a class="ar-btn ar-btn--dark" href="#">Primary</a>
+      <a class="ar-btn ar-btn--outline" href="#">Secondary</a>
+      <p>
+        <span class="ar-badge">Neutral</span>
+        <span class="ar-badge ar-badge--ok">Good</span>
+        <span class="ar-badge ar-badge--warn">Watch</span>
+        <span class="ar-badge ar-badge--risk">At risk</span>
+      </p>
+    </div>
+
+    <div class="ar-card">
+      <h2 class="ar-h2">Form</h2>
+      <div class="ar-field">
+        <label class="ar-label" for="demo">Login ID</label>
+        <input class="ar-input" id="demo" placeholder="Type here to see the focus ring">
+      </div>
+    </div>
+
+    <div class="ar-card">
+      <h2 class="ar-h2">Table</h2>
+      <table class="ar-table">
+        <thead><tr><th>Roll no</th><th>Name</th><th>Attendance</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>IT3A01</td><td>Sample One</td><td>92%</td><td><span class="ar-badge ar-badge--ok">Good</span></td></tr>
+          <tr><td>IT3A02</td><td>Sample Two</td><td>76%</td><td><span class="ar-badge ar-badge--warn">Watch</span></td></tr>
+          <tr><td>IT3A03</td><td>Sample Three</td><td>58%</td><td><span class="ar-badge ar-badge--risk">At risk</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ar-card">
+      <h2 class="ar-h2">Colour palette</h2>
+      <div class="swatches">
+        <div class="sw"><div style="background:var(--ink)"></div>ink</div>
+        <div class="sw"><div style="background:var(--accent)"></div>accent</div>
+        <div class="sw"><div style="background:var(--surface)"></div>surface</div>
+        <div class="sw"><div style="background:var(--ok)"></div>ok</div>
+        <div class="sw"><div style="background:var(--warn)"></div>warn</div>
+        <div class="sw"><div style="background:var(--risk)"></div>risk</div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
