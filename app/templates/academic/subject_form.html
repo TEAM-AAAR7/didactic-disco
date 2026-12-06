@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}New Subject | ARETE Stay.Ahead{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">New subject</h1>
+
+<form method="post" class="row g-3" style="max-width: 640px;">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="col-12">
+    <label class="form-label">Department</label>
+    <select class="form-select" name="department_id" required>
+      {% for d in departments %}
+        <option value="{{ d.id }}">{{ d.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="col-md-4">
+    <label class="form-label">Code</label>
+    <input class="form-control" name="code" placeholder="IT503" maxlength="15" required>
+  </div>
+  <div class="col-md-8">
+    <label class="form-label">Name</label>
+    <input class="form-control" name="name" maxlength="120" required>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label">Semester</label>
+    <input class="form-control" type="number" name="semester" min="1" max="6" required>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label">Credits</label>
+    <input class="form-control" type="number" name="credits" min="1" max="6" value="3" required>
+  </div>
+
+  <div class="col-12">
+    <button class="btn btn-dark">Create subject</button>
+    <a class="btn btn-outline-dark" href="{{ url_for('academic.subjects') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

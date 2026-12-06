@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Subjects | ARETE Stay.Ahead{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Subjects</h1>
+
+<a class="btn btn-dark btn-sm mb-3" href="{{ url_for('academic.new_subject') }}">New subject</a>
+
+<table class="table align-middle">
+  <thead>
+    <tr><th>Code</th><th>Name</th><th>Semester</th><th>Credits</th><th>Status</th><th></th></tr>
+  </thead>
+  <tbody>
+  {% for s in subjects %}
+    <tr>
+      <td>{{ s.code }}</td>
+      <td>{{ s.name }}</td>
+      <td>{{ s.semester }}</td>
+      <td>{{ s.credits }}</td>
+      <td>{{ "Active" if s.is_active else "Inactive" }}</td>
+      <td class="text-end">
+        <form method="post" action="{{ url_for('academic.toggle_subject', subject_id=s.id) }}" class="d-inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline-dark">{{ "Deactivate" if s.is_active else "Activate" }}</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="text-muted">No subjects yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
