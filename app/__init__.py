@@ -5,6 +5,7 @@ from app.blueprints.auth.routes import auth_bp
 from app.blueprints.dashboard.routes import dashboard_bp
 from app.models.user import User
 from app.blueprints.admin.routes import admin_bp
+from app.blueprints.academic.routes import academic_bp
 
 def create_app():
     app = Flask(__name__)
@@ -12,6 +13,7 @@ def create_app():
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///arete.db"
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
     app.config.from_object("config.Config")
+    app.register_blueprint(academic_bp)
     
 
     db.init_app(app)
