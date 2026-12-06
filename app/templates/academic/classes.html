@@ -2,21 +2,23 @@
 {% block content %}
 <h1 class="h3 mb-4">Classes</h1>
 
+<a class="btn btn-dark mb-3" href="{{ url_for('academic.new_class') }}">New class</a>
+
 <table class="table align-middle">
-    <thead>
-        <tr><th>Class</th><th>Class Teacher</th><th>Students</th><th>Status</th></tr>
-    </thead>
-    <tbody>
-        {% for c in classes %}
-        <tr>
-            <td>{{ c.label }}</td>
-            <td>{{ c.class_teacher.name if c.class_teacher else "Not assigned" }}</td>
-            <td>{{ c.students|length }}</td>
-            <td>{{ "Active" if c.is_active else "Inactive" }}</td>
-        </tr>
-        {% else %}
-        <tr><td colspan="4" class="text-muted">No classes yet.</td></tr>
-        {% endfor %}
-    </tbody>
+  <thead>
+    <tr><th>Class</th><th>Class teacher</th><th>Students</th><th>Status</th></tr>
+  </thead>
+  <tbody>
+  {% for c in classes %}
+    <tr>
+      <td>{{ c.label }}</td>
+      <td>{{ c.class_teacher.name if c.class_teacher else "Not assigned" }}</td>
+      <td>{{ c.students|length }}</td>
+      <td>{{ "Active" if c.is_active else "Inactive" }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4" class="text-muted">No classes yet.</td></tr>
+  {% endfor %}
+  </tbody>
 </table>
 {% endblock %}

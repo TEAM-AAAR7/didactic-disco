@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3 mb-4">New class</h1>
+
+<form method="post" class="row g-3" style="max-width: 640px;">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="col-12">
+    <label class="form-label">Department</label>
+    <select class="form-select" name="department_id" required>
+      {% for d in departments %}
+        <option value="{{ d.id }}">{{ d.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="col-md-6">
+    <label class="form-label">Batch</label>
+    <input class="form-control" name="batch" placeholder="2023-2026" required>
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">Semester</label>
+    <input class="form-control" type="number" name="semester" min="1" max="6" required>
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">Section</label>
+    <input class="form-control" name="section" value="A" maxlength="5" required>
+  </div>
+
+  <div class="col-12">
+    <label class="form-label">Class teacher</label>
+    <select class="form-select" name="class_teacher_id">
+      <option value="">Not assigned</option>
+      {% for t in teachers %}
+        <option value="{{ t.id }}">{{ t.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="col-12">
+    <button class="btn btn-dark">Create class</button>
+    <a class="btn btn-outline-dark" href="{{ url_for('academic.classes') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
