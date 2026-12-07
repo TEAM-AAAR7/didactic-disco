@@ -1,10 +1,15 @@
 {% extends "base.html" %}
 {% block title %}Lecturer Dashboard | ARETE Stay.Ahead{% endblock %}
-
 {% block content %}
-<h1 class="h3 brand mb-1">Lecturer Dashboard</h1>
-<p class="text-secondary">Signed in as {{ current_user.name }} ({{ current_user.role }})</p>
-<a href="{{ url_for('auth.logout') }}" class="btn btn-outline-dark btn-sm">Log out</a>
-<a href="{{ url_for('auth.change_password') }}" class="btn btn-outline-dark btn-sm">Change password</a>
+<section class="hero">
+  <svg class="hero-mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M12 90 V12 H88 V76 H30 V30 H70 V58 H48"/></svg>
+  <p class="eyebrow">LECTURER</p>
+  <h1>Welcome back, {{ current_user.name.split(' ')[0] }}.</h1>
+  <p>Mark attendance for the classes assigned to you.</p>
+</section>
 
+<h2 class="section-title">Today</h2>
+<div class="actions">
+  <a class="action" href="{{ url_for('attendance.my_classes') }}"><svg class="ic"><use href="#i-check"/></svg><h3>Attendance</h3><p>Pick a class, set the period, mark absentees, save.</p></a>
+</div>
 {% endblock %}

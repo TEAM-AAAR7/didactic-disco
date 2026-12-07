@@ -1,14 +1,28 @@
 {% extends "base.html" %}
 {% block title %}HOD Dashboard | ARETE Stay.Ahead{% endblock %}
-
 {% block content %}
-<h1 class="h3 brand mb-1">HOD Dashboard</h1>
-<p class="text-secondary">Signed in as {{ current_user.name }} ({{ current_user.role }})</p>
-<a href="{{ url_for('auth.logout') }}" class="btn btn-outline-dark btn-sm">Log out</a>
-<a href="{{ url_for('admin.users') }}" class="btn btn-dark btn-sm">Manage users</a>
-<a href="{{ url_for('academic.classes') }}" class="btn btn-dark btn-sm">Classes</a>
-<a href="{{ url_for('academic.subjects') }}" class="btn btn-dark btn-sm">Subjects</a>
-<a href="{{ url_for('students.student_list') }}" class="btn btn-dark btn-sm">Students</a>
-<a href="{{ url_for('teaching.assignment_list') }}" class="btn btn-dark btn-sm">Assignments</a>
-<a href="{{ url_for('auth.change_password') }}" class="btn btn-outline-dark btn-sm">Change password</a>
+{% set s = hod_stats() %}
+
+<section class="hero">
+  <svg class="hero-mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M12 90 V12 H88 V76 H30 V30 H70 V58 H48"/></svg>
+  <p class="eyebrow">HEAD OF DEPARTMENT</p>
+  <h1>Welcome back, {{ current_user.name.split(' ')[0] }}.</h1>
+  <p>Set up your classes, subjects and staff. Lecturers take attendance from there.</p>
+</section>
+
+<div class="stats">
+  <div class="stat"><small>Students</small><b data-count="{{ s.students }}">{{ s.students }}</b></div>
+  <div class="stat"><small>Classes</small><b data-count="{{ s.classes }}">{{ s.classes }}</b></div>
+  <div class="stat"><small>Subjects</small><b data-count="{{ s.subjects }}">{{ s.subjects }}</b></div>
+  <div class="stat"><small>Assignments</small><b data-count="{{ s.assignments }}">{{ s.assignments }}</b></div>
+</div>
+
+<h2 class="section-title">Manage</h2>
+<div class="actions">
+  <a class="action" href="{{ url_for('admin.users') }}"><svg class="ic"><use href="#i-users"/></svg><h3>Users</h3><p>Create staff logins, reset passwords, deactivate accounts.</p></a>
+  <a class="action" href="{{ url_for('academic.classes') }}"><svg class="ic"><use href="#i-layers"/></svg><h3>Classes</h3><p>Batches, semesters, sections and class teachers.</p></a>
+  <a class="action" href="{{ url_for('academic.subjects') }}"><svg class="ic"><use href="#i-book"/></svg><h3>Subjects</h3><p>Subject codes, semesters and credits.</p></a>
+  <a class="action" href="{{ url_for('students.student_list') }}"><svg class="ic"><use href="#i-user"/></svg><h3>Students</h3><p>Add one by one or import a whole class from CSV.</p></a>
+  <a class="action" href="{{ url_for('teaching.assignment_list') }}"><svg class="ic"><use href="#i-link"/></svg><h3>Assignments</h3><p>Decide who teaches which subject to which class.</p></a>
+</div>
 {% endblock %}

@@ -9,15 +9,13 @@ from app.blueprints.academic.routes import academic_bp
 from app.blueprints.students.routes import students_bp
 from app.blueprints.teaching.routes import teaching_bp
 
+
 def create_app():
     app = Flask(__name__)
     app.config["SECRET_KEY"] = "dev-change-this-later"
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///arete.db"
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
     app.config.from_object("config.Config")
-    app.register_blueprint(academic_bp)
-    app.register_blueprint(students_bp)
-    
 
     db.init_app(app)
     migrate.init_app(app, db)
@@ -33,7 +31,10 @@ def create_app():
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(academic_bp)
+    app.register_blueprint(students_bp)
     app.register_blueprint(teaching_bp)
+    
 
     @app.before_request
     def force_password_change():
@@ -41,5 +42,19 @@ def create_app():
             allowed = ("auth.change_password", "auth.logout", "static")
             if request.endpoint and request.endpoint not in allowed:
                 return redirect(url_for("auth.change_password"))
+
+    @app.context_processor
+    def inject_dashboard_helpers():
+        def hod_stats():
+            from app.models import ClassGroup, Student, Subject, TeachingAssignment
+
+            return {
+                "students": Student.query.count(),
+                "classes": ClassGroup.query.filter_by(is_active=True).count(),
+                "subjects": Subject.query.filter_by(is_active=True).count(),
+                "assignments": TeachingAssignment.query.filter_by(is_active=True).count(),
+            }
+
+        return {"hod_stats": hod_stats}
 
     return app
