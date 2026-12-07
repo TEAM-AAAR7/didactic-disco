@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}New Assignment | ARETE Stay.Ahead{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">New assignment</h1>
+
+<form method="post" class="row g-3" style="max-width: 640px;">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="col-12">
+    <label class="form-label">Class</label>
+    <select class="form-select" name="class_group_id" required>
+      {% for c in classes %}
+        <option value="{{ c.id }}">{{ c.label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="col-12">
+    <label class="form-label">Subject</label>
+    <select class="form-select" name="subject_id" required>
+      {% for s in subjects %}
+        <option value="{{ s.id }}">Sem {{ s.semester }} | {{ s.code }} - {{ s.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="col-12">
+    <label class="form-label">Lecturer</label>
+    <select class="form-select" name="lecturer_id" required>
+      {% for u in staff %}
+        <option value="{{ u.id }}">{{ u.name }} ({{ u.role.replace("_", " ").title() }})</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="col-12">
+    <button class="btn btn-dark">Save assignment</button>
+    <a class="btn btn-outline-dark" href="{{ url_for('teaching.assignment_list') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

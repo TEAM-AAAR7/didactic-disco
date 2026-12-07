@@ -7,6 +7,7 @@ from app.models.user import User
 from app.blueprints.admin.routes import admin_bp
 from app.blueprints.academic.routes import academic_bp
 from app.blueprints.students.routes import students_bp
+from app.blueprints.teaching.routes import teaching_bp
 
 def create_app():
     app = Flask(__name__)
@@ -32,6 +33,7 @@ def create_app():
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(teaching_bp)
 
     @app.before_request
     def force_password_change():
