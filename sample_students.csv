@@ -1,0 +1,7 @@
+register_no,name,email,phone
+25500301,Test Student Three,test3@example.com,9876543210
+25500302,Test Student Four,test4@example.com,
+25500301,Duplicate In File,dup@example.com,
+25500303,Bad Email,not-an-email,
+25500172,Already Exists,exists@example.com,
+2550,Short Reg,ok@example.com,12345

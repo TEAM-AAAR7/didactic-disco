@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Import Students | ARETE Stay.Ahead{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Import students (CSV)</h1>
+
+<form method="post" enctype="multipart/form-data" class="row g-3" style="max-width: 640px;">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="col-12">
+    <label class="form-label">Class (all students in the file join this class)</label>
+    <select class="form-select" name="class_group_id" required>
+      {% for c in classes %}
+        <option value="{{ c.id }}">{{ c.label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="col-12">
+    <label class="form-label">CSV file</label>
+    <input class="form-control" type="file" name="file" accept=".csv" required>
+    <div class="form-text">
+      First row must be: <code>register_no,name,email,phone</code> (phone can be empty).
+      Max 300 rows.
+    </div>
+  </div>
+
+  <div class="col-12">
+    <button class="btn btn-dark">Import</button>
+    <a class="btn btn-outline-dark" href="{{ url_for('students.student_list') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

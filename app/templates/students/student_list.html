@@ -5,6 +5,7 @@
 
 <div class="d-flex gap-2 mb-3">
   <a class="btn btn-dark btn-sm" href="{{ url_for('students.new_student') }}">New student</a>
+    <a class="btn btn-outline-dark btn-sm" href="{{ url_for('students.import_students') }}">Import CSV</a>
   <form method="get" class="d-flex gap-2">
     <select class="form-select form-select-sm" name="class_id" onchange="this.form.submit()">
       <option value="">All classes</option>

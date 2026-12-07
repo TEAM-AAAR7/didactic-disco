@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Import Result | ARETE Stay.Ahead{% endblock %}
+{% block content %}
+<h1 class="h3 mb-2">Import result</h1>
+<p class="text-muted">Class: {{ target_class.label }}</p>
+
+<h2 class="h5 mt-4">Created ({{ created|length }})</h2>
+<p class="text-muted">Temporary passwords are shown only on this page. Print or save it now.</p>
+<table class="table align-middle">
+  <thead><tr><th>Login ID</th><th>Name</th><th>Temporary password</th></tr></thead>
+  <tbody>
+  {% for reg, name, pw in created %}
+    <tr><td>{{ reg }}</td><td>{{ name }}</td><td><code>{{ pw }}</code></td></tr>
+  {% else %}
+    <tr><td colspan="3" class="text-muted">No students were created.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% if failed %}
+<h2 class="h5 mt-4">Skipped ({{ failed|length }})</h2>
+<table class="table align-middle">
+  <thead><tr><th>CSV line</th><th>Register no</th><th>Reason</th></tr></thead>
+  <tbody>
+  {% for line, reg, reason in failed %}
+    <tr><td>{{ line }}</td><td>{{ reg }}</td><td>{{ reason }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+<button class="btn btn-outline-dark" onclick="window.print()">Print</button>
+<a class="btn btn-dark" href="{{ url_for('students.student_list') }}">Back to students</a>
+{% endblock %}
