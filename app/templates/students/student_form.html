@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}New Student | ARETE Stay.Ahead{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">New student</h1>
+
+<form method="post" class="row g-3" style="max-width: 640px;">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="col-md-5">
+    <label class="form-label">Register number</label>
+    <input class="form-control" name="register_no" maxlength="20" required>
+  </div>
+  <div class="col-md-7">
+    <label class="form-label">Full name</label>
+    <input class="form-control" name="name" maxlength="100" required>
+  </div>
+  <div class="col-md-7">
+    <label class="form-label">Email</label>
+    <input class="form-control" type="email" name="email" maxlength="120" required>
+  </div>
+  <div class="col-md-5">
+    <label class="form-label">Phone (optional)</label>
+    <input class="form-control" name="phone" maxlength="10" inputmode="numeric">
+  </div>
+  <div class="col-12">
+    <label class="form-label">Class</label>
+    <select class="form-select" name="class_group_id" required>
+      {% for c in classes %}
+        <option value="{{ c.id }}">{{ c.label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="col-12">
+    <button class="btn btn-dark">Create student</button>
+    <a class="btn btn-outline-dark" href="{{ url_for('students.student_list') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
