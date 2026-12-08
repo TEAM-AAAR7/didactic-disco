@@ -1,9 +1,11 @@
 from flask import Blueprint, abort, render_template, request
 from flask_login import current_user
 
-from app.models import ClassGroup
-from app.services import risk_service
+from app.extensions import db
+from app.models import ClassGroup, Student
+from app.services import attendance_service, marks_service, risk_service
 from app.services.authorization import roles_required
+
 
 risk_bp = Blueprint("risk", __name__, url_prefix="/risk")
 
@@ -41,4 +43,21 @@ def index():
         selected=selected,
         rows=rows,
         counts=counts,
+    )
+
+@risk_bp.route("/student/<int:student_id>")
+@roles_required("HOD", "CLASS_TEACHER")
+def student_detail(student_id):
+    student = db.session.get(Student, student_id)
+    if student is None or student.class_group_id not in {
+        c.id for c in visible_classes()
+    }:
+        abort(404)
+    return render_template(
+        "risk/student.html",
+        student=student,
+        overall=attendance_service.overall_attendance(student),
+        subjects=attendance_service.subject_attendance(student),
+        groups=marks_service.student_marks(student),
+        threshold=attendance_service.THRESHOLD,
     )
