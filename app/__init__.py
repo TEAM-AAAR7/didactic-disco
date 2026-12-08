@@ -36,6 +36,7 @@ def create_app():
     app.register_blueprint(academic_bp)
     app.register_blueprint(students_bp)
     app.register_blueprint(teaching_bp)
+    app.register_blueprint(risk_bp)
     app.register_blueprint(marks_bp)
     app.register_blueprint(attendance_bp)
     app.register_blueprint(portal_bp)
