@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}My Classes | ARETE Stay.Ahead{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">My classes</h1>
+
+<table class="table align-middle">
+  <thead><tr><th>Class</th><th>Subject</th><th></th></tr></thead>
+  <tbody>
+  {% for a in assignments %}
+    <tr>
+      <td>{{ a.class_group.label }}</td>
+      <td>{{ a.subject.code }} - {{ a.subject.name }}</td>
+      <td class="text-end">
+        <a class="btn btn-dark btn-sm" href="{{ url_for('attendance.mark', assignment_id=a.id) }}">Mark attendance</a>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="3" class="text-muted">No classes assigned to you yet. Ask the HOD.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

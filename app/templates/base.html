@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,7 +8,7 @@
   <script>
     (function () {
       var t = null;
-      try { t = localStorage.getItem("arete.theme"); } catch (e) {}
+      try { t = localStorage.getItem("arete.theme"); } catch (e) { }
       if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
       document.documentElement.setAttribute("data-theme", t);
       document.documentElement.setAttribute("data-bs-theme", t);
@@ -16,89 +17,168 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/arete.css') }}">
 </head>
+
 <body>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
-  <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
-  <symbol id="i-layers" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></symbol>
-  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
-  <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
-  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></symbol>
-  <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
-  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M10.85 12.15L19 4"/><path d="M18 5l3 3"/><path d="M15 8l3 3"/></symbol>
-  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
-  <symbol id="i-menu" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></symbol>
-</svg>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24">
+      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+      <path d="M9 22V12h6v10" />
+    </symbol>
+    <symbol id="i-users" viewBox="0 0 24 24">
+      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24">
+      <polygon points="12 2 2 7 12 12 22 7 12 2" />
+      <polyline points="2 17 12 22 22 17" />
+      <polyline points="2 12 12 17 22 12" />
+    </symbol>
+    <symbol id="i-book" viewBox="0 0 24 24">
+      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+    </symbol>
+    <symbol id="i-user" viewBox="0 0 24 24">
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+      <circle cx="12" cy="7" r="4" />
+    </symbol>
+    <symbol id="i-link" viewBox="0 0 24 24">
+      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <polyline points="9 11 12 14 22 4" />
+      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+    </symbol>
+    <symbol id="i-out" viewBox="0 0 24 24">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      <polyline points="16 17 21 12 16 7" />
+      <line x1="21" y1="12" x2="9" y2="12" />
+    </symbol>
+    <symbol id="i-key" viewBox="0 0 24 24">
+      <circle cx="8" cy="15" r="4" />
+      <path d="M10.85 12.15L19 4" />
+      <path d="M18 5l3 3" />
+      <path d="M15 8l3 3" />
+    </symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+    </symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24">
+      <line x1="3" y1="6" x2="21" y2="6" />
+      <line x1="3" y1="12" x2="21" y2="12" />
+      <line x1="3" y1="18" x2="21" y2="18" />
+    </symbol>
+  </svg>
 
-{% macro flashes() %}
+  {% macro flashes() %}
   {% with messages = get_flashed_messages(with_categories=true) %}
-    {% for category, message in messages %}
-      <div class="flash flash-{{ category if category in ['success','danger','warning'] else 'info' }}" role="alert">
-        <span>{{ message }}</span>
-        <button type="button" class="x" aria-label="Dismiss">&times;</button>
-      </div>
-    {% endfor %}
+  {% for category, message in messages %}
+  <div class="flash flash-{{ category if category in ['success','danger','warning'] else 'info' }}" role="alert">
+    <span>{{ message }}</span>
+    <button type="button" class="x" aria-label="Dismiss">&times;</button>
+  </div>
+  {% endfor %}
   {% endwith %}
-{% endmacro %}
+  {% endmacro %}
 
-<div class="{{ 'shell' if current_user.is_authenticated else 'guest' }}">
+  <div class="{{ 'shell' if current_user.is_authenticated else 'guest' }}">
 
-  {% if current_user.is_authenticated %}
+    {% if current_user.is_authenticated %}
     {% set bp = request.blueprint %}
     <aside class="side" id="side" aria-label="Main navigation">
       <a class="brand" href="/">
-        <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M12 90 V12 H88 V76 H30 V30 H70 V58 H48" fill="none"/></svg>
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M12 90 V12 H88 V76 H30 V30 H70 V58 H48" fill="none" />
+        </svg>
         <span>ARETE</span>
       </a>
 
       <div class="nav-label">WORKSPACE</div>
-      <a class="link {{ 'on' if request.path == '/' }}" href="/"><svg class="ic"><use href="#i-home"/></svg>Dashboard</a>
+      <a class="link {{ 'on' if request.path == '/' }}" href="/"><svg class="ic">
+          <use href="#i-home" />
+        </svg>Dashboard</a>
 
       {% if current_user.role == 'HOD' %}
-        <div class="nav-label">DEPARTMENT</div>
-        <a class="link {{ 'on' if bp == 'admin' }}" href="{{ url_for('admin.users') }}"><svg class="ic"><use href="#i-users"/></svg>Users</a>
-        <a class="link {{ 'on' if bp == 'academic' and 'subject' not in request.path }}" href="{{ url_for('academic.classes') }}"><svg class="ic"><use href="#i-layers"/></svg>Classes</a>
-        <a class="link {{ 'on' if bp == 'academic' and 'subject' in request.path }}" href="{{ url_for('academic.subjects') }}"><svg class="ic"><use href="#i-book"/></svg>Subjects</a>
-        <a class="link {{ 'on' if bp == 'students' }}" href="{{ url_for('students.student_list') }}"><svg class="ic"><use href="#i-user"/></svg>Students</a>
-        <a class="link {{ 'on' if bp == 'teaching' }}" href="{{ url_for('teaching.assignment_list') }}"><svg class="ic"><use href="#i-link"/></svg>Assignments</a>
+      <div class="nav-label">DEPARTMENT</div>
+      <a class="link {{ 'on' if bp == 'admin' }}" href="{{ url_for('admin.users') }}"><svg class="ic">
+          <use href="#i-users" />
+        </svg>Users</a>
+      <a class="link {{ 'on' if bp == 'academic' and 'subject' not in request.path }}"
+        href="{{ url_for('academic.classes') }}"><svg class="ic">
+          <use href="#i-layers" />
+        </svg>Classes</a>
+      <a class="link {{ 'on' if bp == 'academic' and 'subject' in request.path }}"
+        href="{{ url_for('academic.subjects') }}"><svg class="ic">
+          <use href="#i-book" />
+        </svg>Subjects</a>
+      <a class="link {{ 'on' if bp == 'students' }}" href="{{ url_for('students.student_list') }}"><svg class="ic">
+          <use href="#i-user" />
+        </svg>Students</a>
+      <a class="link {{ 'on' if bp == 'teaching' }}" href="{{ url_for('teaching.assignment_list') }}"><svg class="ic">
+          <use href="#i-link" />
+        </svg>Assignments</a>
       {% endif %}
-
+      {% if current_user.role in ['LECTURER', 'CLASS_TEACHER'] %}
+      <div class="nav-label">TEACHING</div>
+      <a class="link {{ 'on' if bp == 'attendance' }}" href="{{ url_for('attendance.my_classes') }}"><svg class="ic">
+          <use href="#i-check" />
+        </svg>Attendance</a>
+      {% endif %}
+      {% if current_user.role == 'STUDENT' %}
+      <div class="nav-label">MY RECORD</div>
+      <a class="link {{ 'on' if bp == 'portal' }}" href="{{ url_for('portal.attendance') }}"><svg class="ic">
+          <use href="#i-check" />
+        </svg>My attendance</a>
+      {% endif %}
       <div class="side-foot">
         <div class="who">
           <span class="avatar">{{ current_user.name[:1]|upper }}</span>
-          <span class="who-text"><b>{{ current_user.name }}</b><small>{{ current_user.role.replace('_', ' ').title() }}</small></span>
+          <span class="who-text"><b>{{ current_user.name }}</b><small>{{ current_user.role.replace('_', ' ').title()
+              }}</small></span>
         </div>
-        <a class="link" href="{{ url_for('auth.change_password') }}"><svg class="ic"><use href="#i-key"/></svg>Change password</a>{# CHANGE_PASSWORD #}
-        <button class="link" type="button" data-theme-toggle><svg class="ic"><use href="#i-moon"/></svg><span id="theme-label">Dark mode</span></button>
-        <a class="link" href="/auth/logout"><svg class="ic"><use href="#i-out"/></svg>Log out</a>
+        <a class="link" href="{{ url_for('auth.change_password') }}"><svg class="ic">
+            <use href="#i-key" />
+          </svg>Change password</a>{# CHANGE_PASSWORD #}
+        <button class="link" type="button" data-theme-toggle><svg class="ic">
+            <use href="#i-moon" />
+          </svg><span id="theme-label">Dark mode</span></button>
+        <a class="link" href="/auth/logout"><svg class="ic">
+            <use href="#i-out" />
+          </svg>Log out</a>
       </div>
     </aside>
     <div class="scrim" id="scrim"></div>
-  {% else %}
+    {% else %}
     <div class="guest-brand">
-      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M12 90 V12 H88 V76 H30 V30 H70 V58 H48" fill="none"/></svg>
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M12 90 V12 H88 V76 H30 V30 H70 V58 H48" fill="none" />
+      </svg>
       <b>ARETE</b>
       <span>STAY. AHEAD.</span>
     </div>
-  {% endif %}
+    {% endif %}
 
-  <div class="{{ 'main' if current_user.is_authenticated else 'guest-card' }}">
-    {% if current_user.is_authenticated %}
+    <div class="{{ 'main' if current_user.is_authenticated else 'guest-card' }}">
+      {% if current_user.is_authenticated %}
       <header class="mbar">
-        <button type="button" class="icon-btn" data-menu aria-label="Open menu"><svg class="ic"><use href="#i-menu"/></svg></button>
+        <button type="button" class="icon-btn" data-menu aria-label="Open menu"><svg class="ic">
+            <use href="#i-menu" />
+          </svg></button>
         <span class="mbrand">ARETE</span>
       </header>
-    {% endif %}
-    <main class="{{ 'content' if current_user.is_authenticated }}">
-      {{ flashes() }}
-      {% block content %}{% endblock %}
-    </main>
+      {% endif %}
+      <main class="{{ 'content' if current_user.is_authenticated }}">
+        {{ flashes() }}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+
   </div>
 
-</div>
-
-<script src="{{ url_for('static', filename='js/arete.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/arete.js') }}"></script>
 </body>
+
 </html>

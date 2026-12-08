@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Mark Attendance | ARETE Stay.Ahead{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">Mark attendance</h1>
+<p class="text-muted">{{ assignment.class_group.label }} | {{ assignment.subject.code }} - {{ assignment.subject.name }}</p>
+
+<form method="get" class="d-flex flex-wrap gap-2 mb-3">
+  <input class="form-control form-control-sm" style="max-width: 180px;" type="date"
+         name="date" value="{{ session_date }}" min="{{ min_date }}" max="{{ today }}">
+  <select class="form-select form-select-sm" style="max-width: 140px;" name="period">
+    {% for p in periods %}
+      <option value="{{ p }}" {{ "selected" if p == period }}>Period {{ p }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn btn-outline-dark btn-sm">Load</button>
+</form>
+
+{% if already_marked %}
+  <div class="flash flash-info">Already marked for this date and period. Saving will update it.</div>
+{% endif %}
+
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="date" value="{{ session_date }}">
+  <input type="hidden" name="period" value="{{ period }}">
+
+  <table class="table align-middle">
+    <thead><tr><th>Register no</th><th>Name</th><th>Present</th><th>Absent</th><th>OD</th></tr></thead>
+    <tbody>
+    {% for s in students %}
+      {% set value = current.get(s.id, "PRESENT") %}
+      <tr>
+        <td>{{ s.register_no }}</td>
+        <td>{{ s.user.name }}</td>
+        <td><input type="radio" name="status_{{ s.id }}" value="PRESENT" {{ "checked" if value == "PRESENT" }}></td>
+        <td><input type="radio" name="status_{{ s.id }}" value="ABSENT" {{ "checked" if value == "ABSENT" }}></td>
+        <td><input type="radio" name="status_{{ s.id }}" value="OD" {{ "checked" if value == "OD" }}></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="text-muted">No active students in this class.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  {% if students %}
+    <button class="btn btn-dark">Save attendance</button>
+  {% endif %}
+  <a class="btn btn-outline-dark" href="{{ url_for('attendance.my_classes') }}">Back</a>
+</form>
+{% endblock %}

@@ -1,9 +1,25 @@
 {% extends "base.html" %}
 {% block title %}Student Dashboard | ARETE Stay.Ahead{% endblock %}
-
 {% block content %}
-<h1 class="h3 brand mb-1">STUDENT Dashboard</h1>
-<p class="text-secondary">Signed in as {{ current_user.name }} ({{ current_user.role }})</p>
-<a href="{{ url_for('auth.logout') }}" class="btn btn-outline-dark btn-sm">Log out</a>
-<a href="{{ url_for('auth.change_password')}}" class="btn btn-outline-dark btn-sm">Change password</a>
+{% set a = my_attendance_summary() %}
+
+<section class="hero">
+  <svg class="hero-mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M12 90 V12 H88 V76 H30 V30 H70 V58 H48"/></svg>
+  <p class="eyebrow">STUDENT</p>
+  <h1>Welcome back, {{ current_user.name.split(' ')[0] }}.</h1>
+  <p>Track your attendance and stay above the minimum.</p>
+</section>
+
+<div class="stats">
+  <div class="stat">
+    <small>Attendance</small>
+    <b>{% if a and a.pct is not none %}{{ a.pct }}%{% else %}--{% endif %}</b>
+  </div>
+  <div class="stat"><small>CGPA</small><b>--</b></div>
+</div>
+
+<h2 class="section-title">Open</h2>
+<div class="actions">
+  <a class="action" href="{{ url_for('portal.attendance') }}"><svg class="ic"><use href="#i-check"/></svg><h3>My attendance</h3><p>Subject-wise percentage and how many classes you can still miss.</p></a>
+</div>
 {% endblock %}

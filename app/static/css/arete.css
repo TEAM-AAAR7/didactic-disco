@@ -111,3 +111,14 @@ code{color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:
   .table{border-color:#999}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* ---------- status pills and meters ---------- */
+.pill{display:inline-block;padding:3px 12px;border-radius:20px;font-size:.76rem;font-weight:700;letter-spacing:.04em}
+.pill-ok{background:var(--ok-bg);color:var(--ok)}
+.pill-warn{background:var(--warn-bg);color:var(--warn)}
+.pill-low{background:var(--err-bg);color:var(--err)}
+.pill-none{background:var(--info-bg);color:var(--info)}
+.meter{height:8px;border-radius:6px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--gold)}
+.meter.ok i{background:var(--ok)}
+.meter.warn i{background:var(--warn)}
+.meter.low i{background:var(--err)}

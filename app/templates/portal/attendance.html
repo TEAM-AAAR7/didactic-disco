@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}My Attendance | ARETE Stay.Ahead{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">My attendance</h1>
+
+<div class="stats">
+  <div class="stat">
+    <small>Overall</small>
+    <b>{% if overall.pct is not none %}{{ overall.pct }}%{% else %}--{% endif %}</b>
+  </div>
+  <div class="stat"><small>Classes attended</small><b>{{ overall.attended }} / {{ overall.total }}</b></div>
+  <div class="stat">
+    <small>{% if overall.status == 'OK' %}You can still miss{% else %}Attend in a row{% endif %}</small>
+    <b>{% if overall.status == 'OK' %}{{ overall.can_miss }}{% else %}{{ overall.need }}{% endif %}</b>
+  </div>
+</div>
+
+<p class="text-muted">Minimum required: {{ threshold }}%. On-duty (OD) counts as attended.</p>
+
+<table class="table align-middle">
+  <thead>
+    <tr><th>Subject</th><th>Attended</th><th>Percentage</th><th>Status</th><th>Target</th></tr>
+  </thead>
+  <tbody>
+  {% for r in subjects %}
+    <tr>
+      <td>{{ r.code }} - {{ r.name }}</td>
+      <td>{{ r.attended }} / {{ r.total }}</td>
+      <td style="min-width:170px">
+        <div class="meter {{ r.status|lower }}"><i style="width: {{ r.pct }}%"></i></div>
+        <small class="text-muted">{{ r.pct }}%</small>
+      </td>
+      <td><span class="pill pill-{{ r.status|lower }}">{{ {'OK': 'On track', 'WARN': 'At risk', 'LOW': 'Low'}[r.status] }}</span></td>
+      <td>
+        {% if r.status == 'OK' %}Can miss {{ r.can_miss }}
+        {% else %}Attend {{ r.need }} in a row{% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="text-muted">No attendance has been recorded yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
