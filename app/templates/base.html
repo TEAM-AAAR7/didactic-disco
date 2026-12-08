@@ -126,12 +126,18 @@
       <a class="link {{ 'on' if bp == 'attendance' }}" href="{{ url_for('attendance.my_classes') }}"><svg class="ic">
           <use href="#i-check" />
         </svg>Attendance</a>
+      <a class="link {{ 'on' if bp == 'marks' }}" href="{{ url_for('marks.index') }}"><svg class="ic">
+          <use href="#i-book" />
+        </svg>Marks</a>
       {% endif %}
       {% if current_user.role == 'STUDENT' %}
       <div class="nav-label">MY RECORD</div>
-      <a class="link {{ 'on' if bp == 'portal' }}" href="{{ url_for('portal.attendance') }}"><svg class="ic">
+      <a class="link {{ 'on' if request.endpoint == 'portal.attendance' }}" href="{{ url_for('portal.attendance') }}"><svg class="ic">
           <use href="#i-check" />
         </svg>My attendance</a>
+      <a class="link {{ 'on' if request.endpoint == 'portal.marks' }}" href="{{ url_for('portal.marks') }}"><svg class="ic">
+          <use href="#i-book" />
+        </svg>My marks</a>
       {% endif %}
       <div class="side-foot">
         <div class="who">
