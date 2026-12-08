@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Marks | ARETE Stay.Ahead{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Assessments and marks</h1>
+
+{% for a in assignments %}
+<div class="mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <div>
+      <b>{{ a.subject.code }} - {{ a.subject.name }}</b>
+      <div class="text-muted small">{{ a.class_group.label }}</div>
+    </div>
+    <a class="btn btn-dark btn-sm" href="{{ url_for('marks.new_assessment', assignment_id=a.id) }}">New assessment</a>
+  </div>
+
+  <table class="table align-middle">
+    <thead><tr><th>Assessment</th><th>Type</th><th>Max</th><th>Date</th><th></th></tr></thead>
+    <tbody>
+    {% for x in assessments[a.id] %}
+      <tr>
+        <td>{{ x.name }}</td>
+        <td>{{ x.category.replace('_', ' ').title() }}</td>
+        <td>{{ x.max_marks }}</td>
+        <td>{{ x.assessment_date or '--' }}</td>
+        <td class="text-end">
+          <a class="btn btn-outline-dark btn-sm" href="{{ url_for('marks.enter', assessment_id=x.id) }}">Enter marks</a>
+          <form method="post" action="{{ url_for('marks.deactivate', assessment_id=x.id) }}" class="d-inline"
+                onsubmit="return confirm('Archive this assessment? Marks are kept but hidden from students.');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-outline-dark btn-sm">Archive</button>
+          </form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="text-muted">No assessments yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <p class="text-muted">No classes assigned to you yet. Ask the HOD.</p>
+{% endfor %}
+{% endblock %}

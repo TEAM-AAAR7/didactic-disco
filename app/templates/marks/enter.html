@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Enter Marks | ARETE Stay.Ahead{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">{{ assessment.name }}</h1>
+<p class="text-muted">
+  {{ assessment.assignment.class_group.label }} | {{ assessment.assignment.subject.code }} - {{ assessment.assignment.subject.name }}
+  | Maximum: {{ assessment.max_marks }}
+</p>
+<p class="text-muted small">Type <b>AB</b> for absent. Leave blank if there is no mark yet.</p>
+
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <table class="table align-middle">
+    <thead><tr><th>Register no</th><th>Name</th><th style="width:160px">Marks</th></tr></thead>
+    <tbody>
+    {% for s in students %}
+      <tr>
+        <td>{{ s.register_no }}</td>
+        <td>{{ s.user.name }}</td>
+        <td>
+          <input class="form-control form-control-sm" name="marks_{{ s.id }}"
+                 value="{{ values[s.id] }}" maxlength="6" autocomplete="off">
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="3" class="text-muted">No active students in this class.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  {% if students %}
+    <button class="btn btn-dark">Save marks</button>
+  {% endif %}
+  <a class="btn btn-outline-dark" href="{{ url_for('marks.index') }}">Back</a>
+</form>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}New Assessment | ARETE Stay.Ahead{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">New assessment</h1>
+<p class="text-muted">{{ assignment.class_group.label }} | {{ assignment.subject.code }} - {{ assignment.subject.name }}</p>
+
+<form method="post" style="max-width: 480px;">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="mb-3">
+    <label class="form-label">Name</label>
+    <input class="form-control" name="name" maxlength="60" value="{{ form.name }}" placeholder="Internal 1" required>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Type</label>
+    <select class="form-select" name="category">
+      {% for c in categories %}
+        <option value="{{ c }}" {{ "selected" if c == form.category }}>{{ c.replace('_', ' ').title() }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Maximum marks</label>
+    <input class="form-control" type="number" name="max_marks" min="1" max="200" value="{{ form.max_marks }}" required>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Date (optional)</label>
+    <input class="form-control" type="date" name="assessment_date" value="{{ form.assessment_date }}">
+  </div>
+
+  <button class="btn btn-dark">Create and enter marks</button>
+  <a class="btn btn-outline-dark" href="{{ url_for('marks.index') }}">Cancel</a>
+</form>
+{% endblock %}

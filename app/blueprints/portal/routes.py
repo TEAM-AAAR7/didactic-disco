@@ -2,7 +2,7 @@ from flask import Blueprint, abort, render_template
 from flask_login import current_user
 
 from app.models import Student
-from app.services import attendance_service
+from app.services import attendance_service, marks_service
 from app.services.authorization import roles_required
 
 portal_bp = Blueprint("portal", __name__, url_prefix="/me")
@@ -36,4 +36,14 @@ def attendance():
         overall=attendance_service.overall_attendance(student),
         subjects=attendance_service.subject_attendance(student),
         threshold=attendance_service.THRESHOLD,
+    )
+
+@portal_bp.route("/marks")
+@roles_required("STUDENT")
+def marks():
+    student = current_student()
+    if student is None:
+        abort(404)
+    return render_template(
+        "portal/marks.html", groups=marks_service.student_marks(student)
     )
