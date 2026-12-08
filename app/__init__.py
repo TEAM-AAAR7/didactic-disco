@@ -9,6 +9,7 @@ from app.blueprints.academic.routes import academic_bp
 from app.blueprints.students.routes import students_bp
 from app.blueprints.teaching.routes import teaching_bp
 from app.blueprints.attendance.routes import attendance_bp
+from app.blueprints.marks.routes import marks_bp
 from app.blueprints.portal.routes import portal_bp
 def create_app():
     app = Flask(__name__)
@@ -34,6 +35,7 @@ def create_app():
     app.register_blueprint(academic_bp)
     app.register_blueprint(students_bp)
     app.register_blueprint(teaching_bp)
+    app.register_blueprint(marks_bp)
     app.register_blueprint(attendance_bp)
     app.register_blueprint(portal_bp)
     
