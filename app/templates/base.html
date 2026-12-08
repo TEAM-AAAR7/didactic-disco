@@ -130,6 +130,12 @@
           <use href="#i-book" />
         </svg>Marks</a>
       {% endif %}
+      {% if current_user.role in ['HOD', 'CLASS_TEACHER'] %}
+      <div class="nav-label">MONITORING</div>
+      <a class="link {{ 'on' if bp == 'risk' }}" href="{{ url_for('risk.index') }}"><svg class="ic">
+          <use href="#i-users" />
+        </svg>At-risk students</a>
+      {% endif %}
       {% if current_user.role == 'STUDENT' %}
       <div class="nav-label">MY RECORD</div>
       <a class="link {{ 'on' if request.endpoint == 'portal.attendance' }}" href="{{ url_for('portal.attendance') }}"><svg class="ic">

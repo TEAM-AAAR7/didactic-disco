@@ -11,6 +11,7 @@ from app.blueprints.teaching.routes import teaching_bp
 from app.blueprints.attendance.routes import attendance_bp
 from app.blueprints.marks.routes import marks_bp
 from app.blueprints.portal.routes import portal_bp
+from app.blueprints.risk.routes import risk_bp
 def create_app():
     app = Flask(__name__)
     app.config["SECRET_KEY"] = "dev-change-this-later"

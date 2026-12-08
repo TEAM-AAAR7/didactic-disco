@@ -24,5 +24,6 @@
   <a class="action" href="{{ url_for('academic.subjects') }}"><svg class="ic"><use href="#i-book"/></svg><h3>Subjects</h3><p>Subject codes, semesters and credits.</p></a>
   <a class="action" href="{{ url_for('students.student_list') }}"><svg class="ic"><use href="#i-user"/></svg><h3>Students</h3><p>Add one by one or import a whole class from CSV.</p></a>
   <a class="action" href="{{ url_for('teaching.assignment_list') }}"><svg class="ic"><use href="#i-link"/></svg><h3>Assignments</h3><p>Decide who teaches which subject to which class.</p></a>
+    <a class="action" href="{{ url_for('risk.index') }}"><svg class="ic"><use href="#i-users"/></svg><h3>At-risk students</h3><p>See who is falling behind on attendance or marks.</p></a>
 </div>
 {% endblock %}

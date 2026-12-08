@@ -11,5 +11,6 @@
 <h2 class="section-title">Today</h2>
 <div class="actions">
   <a class="action" href="{{ url_for('attendance.my_classes') }}"><svg class="ic"><use href="#i-check"/></svg><h3>Attendance</h3><p>Pick a class, set the period, mark absentees, save.</p></a>
+    <a class="action" href="{{ url_for('marks.index') }}"><svg class="ic"><use href="#i-book"/></svg><h3>Marks</h3><p>Create assessments and enter marks for your classes.</p></a>
 </div>
 {% endblock %}

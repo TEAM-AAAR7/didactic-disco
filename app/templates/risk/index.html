@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}At-risk Students | ARETE Stay.Ahead{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">At-risk students</h1>
+<p class="text-muted">Flagged by attendance below 75% or marks average below 50%.</p>
+
+{% if classes %}
+<form method="get" class="d-flex flex-wrap gap-2 mb-3">
+  <select class="form-select form-select-sm" style="max-width: 320px;" name="class_id">
+    {% for c in classes %}
+      <option value="{{ c.id }}" {{ "selected" if selected and c.id == selected.id }}>{{ c.label }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn btn-outline-dark btn-sm">Show</button>
+</form>
+
+<div class="stats">
+  <div class="stat"><small>High risk</small><b>{{ counts.HIGH }}</b></div>
+  <div class="stat"><small>Medium risk</small><b>{{ counts.MEDIUM }}</b></div>
+  <div class="stat"><small>On track</small><b>{{ counts.OK }}</b></div>
+</div>
+
+<table class="table align-middle">
+  <thead>
+    <tr><th>Register no</th><th>Name</th><th>Attendance</th><th>Marks avg</th><th>Risk</th><th>Reason</th></tr>
+  </thead>
+  <tbody>
+  {% for r in rows %}
+    {% set cls = {'HIGH': 'low', 'MEDIUM': 'warn', 'OK': 'ok'}[r.level] %}
+    <tr>
+      <td>{{ r.student.register_no }}</td>
+      <td>{{ r.student.user.name }}</td>
+      <td>{% if r.attendance_pct is not none %}{{ r.attendance_pct }}%{% else %}--{% endif %}</td>
+      <td>{% if r.marks_avg is not none %}{{ r.marks_avg }}%{% else %}--{% endif %}</td>
+      <td><span class="pill pill-{{ cls }}">{{ r.level.title() if r.level != 'OK' else 'On track' }}</span></td>
+      <td>{{ r.reasons|join(', ') if r.reasons else '--' }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="text-muted">No active students in this class.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <p class="text-muted">No classes available. A class appears here once the HOD sets you as its class teacher.</p>
+{% endif %}
+{% endblock %}
