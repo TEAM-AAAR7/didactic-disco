@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}New Announcement | ARETE Stay.Ahead{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">New announcement</h1>
+
+<form method="post" style="max-width: 560px;">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="mb-3">
+    <label class="form-label">Send to</label>
+    <select class="form-select" name="audience" id="audience">
+      {% for a in allowed %}
+        <option value="{{ a }}" {{ "selected" if a == form.audience }}>
+          {{ {'ALL': 'Everyone', 'STUDENTS': 'All students', 'STAFF': 'All staff', 'CLASS': 'One class'}[a] }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Class (only when sending to one class)</label>
+    <select class="form-select" name="class_group_id">
+      <option value="">Choose a class</option>
+      {% for c in classes %}
+        <option value="{{ c.id }}" {{ "selected" if form.class_group_id == c.id|string }}>{{ c.label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Title</label>
+    <input class="form-control" name="title" maxlength="120" value="{{ form.title }}" required>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Message</label>
+    <textarea class="form-control" name="body" rows="6" maxlength="2000" required>{{ form.body }}</textarea>
+  </div>
+
+  <button class="btn btn-dark">Post</button>
+  <a class="btn btn-outline-dark" href="{{ url_for('announcements.index') }}">Cancel</a>
+</form>
+{% endblock %}

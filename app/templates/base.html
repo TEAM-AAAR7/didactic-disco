@@ -149,6 +149,10 @@
         </svg>My results</a>
       {% endif %}
       <div class="side-foot">
+        <div class="nav-label">UPDATES</div>
+        <a class="link {{ 'on' if bp == 'announcements' }}" href="{{ url_for('announcements.index') }}"><svg class="ic">
+            <use href="#i-users" />
+          </svg>Announcements{% set n = unread_announcements() %}{% if n %} <span class="pill pill-warn">{{ n }}</span>{% endif %}</a>
         <div class="who">
           <span class="avatar">{{ current_user.name[:1]|upper }}</span>
           <span class="who-text"><b>{{ current_user.name }}</b><small>{{ current_user.role.replace('_', ' ').title()
