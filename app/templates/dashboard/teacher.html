@@ -1,9 +1,42 @@
 {% extends "base.html" %}
 {% block title %}Class Teacher Dashboard | ARETE Stay.Ahead{% endblock %}
-
 {% block content %}
-<h1 class="h3 brand mb-1">Class Teacher Dashboard</h1>
-<p class="text-secondary">Signed in as {{ current_user.name }} ({{ current_user.role }})</p>
-<a href="{{ url_for('auth.logout') }}" class="btn btn-outline-dark btn-sm">Log out</a>
-<a href="{{ url_for('auth.change_password') }}" class="btn btn-outline-dark btn-sm">Change password</a>
+<section class="hero">
+  <svg class="hero-mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M12 90 V12 H88 V76 H30 V30 H70 V58 H48"/></svg>
+  <p class="eyebrow">CLASS TEACHER</p>
+  <h1>Welcome back, {{ current_user.name.split(' ')[0] }}.</h1>
+  <p>Teach your classes and keep an eye on students who are falling behind.</p>
+</section>
+
+<div class="stats">
+  <div class="stat"><small>My classes</small><b>{{ t_stats.classes }}</b></div>
+  <div class="stat"><small>Active assessments</small><b>{{ t_stats.assessments }}</b></div>
+  <div class="stat"><small>Sessions this week</small><b>{{ t_stats.sessions_week }}</b></div>
+</div>
+
+<h2 class="section-title">Quick actions</h2>
+<div class="actions">
+  <a class="action" href="{{ url_for('attendance.my_classes') }}"><svg class="ic"><use href="#i-check"/></svg><h3>Attendance</h3><p>Pick a class, set the period, mark absentees, save.</p></a>
+  <a class="action" href="{{ url_for('marks.index') }}"><svg class="ic"><use href="#i-book"/></svg><h3>Marks</h3><p>Create assessments and enter marks for your classes.</p></a>
+  <a class="action" href="{{ url_for('risk.index') }}"><svg class="ic"><use href="#i-users"/></svg><h3>At-risk students</h3><p>See who in your class is behind on attendance or marks.</p></a>
+</div>
+
+<h2 class="section-title">My classes</h2>
+<table class="table align-middle">
+  <thead><tr><th>Class</th><th>Subject</th><th></th></tr></thead>
+  <tbody>
+  {% for a in assignments %}
+    <tr>
+      <td>{{ a.class_group.label }}</td>
+      <td>{{ a.subject.code }} - {{ a.subject.name }}</td>
+      <td class="text-end">
+        <a class="btn btn-dark btn-sm" href="{{ url_for('attendance.mark', assignment_id=a.id) }}">Mark attendance</a>
+        <a class="btn btn-outline-dark btn-sm" href="{{ url_for('marks.new_assessment', assignment_id=a.id) }}">New assessment</a>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="3" class="text-muted">No subjects assigned to you yet. Ask the HOD.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
 {% endblock %}
