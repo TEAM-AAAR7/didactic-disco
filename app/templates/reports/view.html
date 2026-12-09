@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | ARETE Stay.Ahead{% endblock %}
+{% block content %}
+<style>
+  @media print {
+    aside, .scrim, .no-print { display: none !important; }
+    body { background: #fff !important; color: #000 !important; }
+  }
+</style>
+
+<div class="no-print mb-3">
+  <button class="btn btn-dark btn-sm" onclick="window.print()">Print / Save as PDF</button>
+  <a class="btn btn-outline-dark btn-sm" href="{{ url_for('reports.view', kind=kind, class_id=group.id, format='csv') }}">Download CSV</a>
+  <a class="btn btn-outline-dark btn-sm" href="{{ url_for('reports.index') }}">Back</a>
+</div>
+
+<h1 class="h4 mb-0">ARETE Stay.Ahead | {{ title }}</h1>
+<p class="text-muted">{{ group.label }} | Generated {{ today }}</p>
+
+<table class="table table-sm align-middle">
+  <thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for row in rows %}
+    <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+  {% else %}
+    <tr><td colspan="{{ headers|length }}" class="text-muted">No students in this class.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

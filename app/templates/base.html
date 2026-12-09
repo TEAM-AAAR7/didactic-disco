@@ -135,6 +135,9 @@
       <a class="link {{ 'on' if bp == 'risk' }}" href="{{ url_for('risk.index') }}"><svg class="ic">
           <use href="#i-users" />
         </svg>At-risk students</a>
+      <a class="link {{ 'on' if bp == 'reports' }}" href="{{ url_for('reports.index') }}"><svg class="ic">
+          <use href="#i-book" />
+        </svg>Reports</a>
       {% endif %}
       {% if current_user.role == 'STUDENT' %}
       <div class="nav-label">MY RECORD</div>

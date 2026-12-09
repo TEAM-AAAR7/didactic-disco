@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Reports | ARETE Stay.Ahead{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">Reports</h1>
+<p class="text-muted">Open a report to print it, or download it as CSV for Excel.</p>
+
+{% for c in classes %}
+<div class="mb-4">
+  <b>{{ c.label }}</b>
+  <table class="table align-middle mt-2">
+    <tbody>
+    {% for key, item in reports.items() %}
+      <tr>
+        <td>{{ item[0] }}</td>
+        <td class="text-end">
+          <a class="btn btn-dark btn-sm" href="{{ url_for('reports.view', kind=key, class_id=c.id) }}">View / print</a>
+          <a class="btn btn-outline-dark btn-sm" href="{{ url_for('reports.view', kind=key, class_id=c.id, format='csv') }}">Download CSV</a>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <p class="text-muted">No classes available. A class appears here once the HOD sets you as its class teacher.</p>
+{% endfor %}
+{% endblock %}
