@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Attendance | ARETE Stay.Ahead{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">
+  <span class="pill pill-{{ 'ok' if ok else 'low' }}">{{ 'Done' if ok else 'Not recorded' }}</span>
+</h1>
+<p>{{ message }}</p>
+<a class="btn btn-outline-dark" href="{{ url_for('portal.attendance') }}">My attendance</a>
+{% endblock %}

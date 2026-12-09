@@ -4,6 +4,7 @@ from app.models.assessment import Assessment, Mark
 from app.models.announcement import Announcement, AnnouncementRead
 from app.models.schedule import ScheduleEvent
 from app.models.study import StudyGoal, StudyTask
+from app.models.qr import QrWindow, QrToken
 from app.models.academic import (
     Department, ClassGroup, Subject, Student, TeachingAssignment,
 )

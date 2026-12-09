@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}QR Attendance | ARETE Stay.Ahead{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">QR attendance</h1>
+<p class="text-muted">{{ assignment.class_group.label }} | {{ assignment.subject.code }} - {{ assignment.subject.name }} | {{ today.strftime('%d %b %Y') }}</p>
+
+<form method="post" style="max-width: 420px;">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="mb-3">
+    <label class="form-label">Period</label>
+    <select class="form-select" name="period">
+      {% for p in periods %}<option value="{{ p }}">Period {{ p }}</option>{% endfor %}
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Scanning window</label>
+    <select class="form-select" name="minutes">
+      {% for d in durations %}<option value="{{ d }}" {{ "selected" if d == 10 }}>{{ d }} minutes</option>{% endfor %}
+    </select>
+  </div>
+
+  <button class="btn btn-dark">Start QR session</button>
+  <a class="btn btn-outline-dark" href="{{ url_for('attendance.my_classes') }}">Cancel</a>
+</form>
+
+<p class="text-muted small mt-3">
+  Students scan the code with their phone camera, log in, and confirm. Anyone who has not scanned
+  when you close the session is marked Absent. You can review and change statuses afterwards.
+</p>
+{% endblock %}

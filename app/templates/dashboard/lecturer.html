@@ -32,6 +32,7 @@
       <td>{{ a.subject.code }} - {{ a.subject.name }}</td>
       <td class="text-end">
         <a class="btn btn-dark btn-sm" href="{{ url_for('attendance.mark', assignment_id=a.id) }}">Mark attendance</a>
+        <a class="btn btn-outline-dark btn-sm" href="{{ url_for('qr.start', assignment_id=a.id) }}">QR attendance</a>
         <a class="btn btn-outline-dark btn-sm" href="{{ url_for('marks.new_assessment', assignment_id=a.id) }}">New assessment</a>
       </td>
     </tr>
