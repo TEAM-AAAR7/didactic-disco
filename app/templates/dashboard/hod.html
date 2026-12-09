@@ -9,6 +9,7 @@
   <h1>Welcome back, {{ current_user.name.split(' ')[0] }}.</h1>
   <p>Set up your classes, subjects and staff. Lecturers take attendance from there.</p>
 </section>
+{% include "partials/announcements_panel.html" %}
 
 <div class="stats">
   <div class="stat"><small>Students</small><b data-count="{{ s.students }}">{{ s.students }}</b></div>

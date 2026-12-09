@@ -19,6 +19,7 @@
   </div>
   <p class="mt-2 mb-1" style="white-space: pre-line;">{{ a.body }}</p>
   {% if current_user.role == 'HOD' or a.created_by == current_user.id %}
+  <a class="btn btn-outline-dark btn-sm" href="{{ url_for('announcements.viewers', announcement_id=a.id) }}">Who viewed</a>
   <form method="post" action="{{ url_for('announcements.archive', announcement_id=a.id) }}" class="d-inline"
         onsubmit="return confirm('Archive this announcement?');">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

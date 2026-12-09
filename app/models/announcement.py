@@ -35,3 +35,4 @@ class AnnouncementRead(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     announcement_id = db.Column(db.Integer, db.ForeignKey("announcements.id"), nullable=False)
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+    read_at = db.Column(db.DateTime(timezone=True), nullable=True, default=utcnow)

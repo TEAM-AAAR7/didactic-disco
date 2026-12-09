@@ -4,7 +4,7 @@ from flask import Blueprint, abort, render_template
 from flask_login import current_user, login_required
 
 from app.models import Assessment, AttendanceSession, Student, TeachingAssignment
-from app.services import attendance_service, calculations
+from app.services import announcement_service, attendance_service, calculations
 
 dashboard_bp = Blueprint("dashboard", __name__)
 
@@ -14,6 +14,13 @@ ROLE_TEMPLATES = {
     "LECTURER": "dashboard/lecturer.html",
     "STUDENT": "dashboard/student.html",
 }
+
+
+def announcement_context():
+    items = announcement_service.visible_announcements(current_user).limit(3).all()
+    fresh = announcement_service.unread_ids(current_user) & {a.id for a in items}
+    announcement_service.mark_read(current_user, fresh)   # showing it here counts as viewed
+    return {"ann_items": items, "ann_fresh": fresh}
 
 
 def teaching_context():
@@ -85,4 +92,5 @@ def home():
         context = teaching_context()
     elif current_user.role == "STUDENT":
         context = student_context()
+    context.update(announcement_context())
     return render_template(template, **context)

@@ -1,4 +1,7 @@
+from datetime import datetime, timezone
+
 from sqlalchemy import and_, or_
+from sqlalchemy.exc import IntegrityError
 
 from app.extensions import db
 from app.models import (
@@ -8,6 +11,7 @@ from app.models import (
     Student,
     TeachingAssignment,
 )
+from app.models.user import User
 
 
 def visible_announcements(user):
@@ -38,6 +42,35 @@ def unread_ids(user):
 
 def unread_count(user):
     return len(unread_ids(user))
+
+
+def mark_read(user, ids):
+    """Record that this user has seen these announcements."""
+    if not ids:
+        return
+    now = datetime.now(timezone.utc)
+    for announcement_id in ids:
+        db.session.add(
+            AnnouncementRead(announcement_id=announcement_id, user_id=user.id, read_at=now)
+        )
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+
+
+def audience_users(announcement):
+    """Everyone an announcement was meant for (the author is left out)."""
+    query = User.query.filter(User.status == "ACTIVE", User.id != announcement.created_by)
+    if announcement.audience == "STUDENTS":
+        query = query.filter(User.role == "STUDENT")
+    elif announcement.audience == "STAFF":
+        query = query.filter(User.role != "STUDENT")
+    elif announcement.audience == "CLASS":
+        query = query.join(Student, Student.user_id == User.id).filter(
+            Student.class_group_id == announcement.class_group_id
+        )
+    return query.order_by(User.role, User.name).all()
 
 
 def postable_classes(user):

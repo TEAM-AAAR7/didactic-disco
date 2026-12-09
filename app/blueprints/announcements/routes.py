@@ -1,3 +1,5 @@
+from datetime import timedelta, timezone
+
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user
 
@@ -10,6 +12,7 @@ announcements_bp = Blueprint("announcements", __name__, url_prefix="/announcemen
 
 ALL_ROLES = ("HOD", "CLASS_TEACHER", "LECTURER", "STUDENT")
 STAFF_ROLES = ("HOD", "CLASS_TEACHER", "LECTURER")
+IST = timezone(timedelta(hours=5, minutes=30))
 
 
 @announcements_bp.app_context_processor
@@ -27,10 +30,7 @@ def helpers():
 def index():
     items = announcement_service.visible_announcements(current_user).limit(100).all()
     fresh = announcement_service.unread_ids(current_user)
-    for item in items:
-        if item.id in fresh:
-            db.session.add(AnnouncementRead(announcement_id=item.id, user_id=current_user.id))
-    db.session.commit()
+    announcement_service.mark_read(current_user, fresh)
     return render_template(
         "announcements/index.html",
         items=items,
@@ -89,6 +89,40 @@ def new():
 
     return render_template(
         "announcements/new.html", classes=classes, allowed=allowed, form=form
+    )
+
+
+@announcements_bp.route("/<int:announcement_id>/viewers")
+@roles_required(*STAFF_ROLES)
+def viewers(announcement_id):
+    item = db.session.get(Announcement, announcement_id)
+    if item is None or not (current_user.role == "HOD" or item.created_by == current_user.id):
+        abort(404)
+
+    reads = {
+        r.user_id: r
+        for r in AnnouncementRead.query.filter_by(announcement_id=item.id).all()
+    }
+    rows = []
+    for person in announcement_service.audience_users(item):
+        read = reads.get(person.id)
+        seen_at = None
+        if read is not None:
+            if read.read_at is None:
+                seen_at = "Earlier"
+            else:
+                stamp = read.read_at
+                if stamp.tzinfo is None:
+                    stamp = stamp.replace(tzinfo=timezone.utc)
+                seen_at = stamp.astimezone(IST).strftime("%d %b %Y, %I:%M %p")
+        rows.append({"person": person, "seen": read is not None, "seen_at": seen_at})
+
+    rows.sort(key=lambda r: (r["seen"], r["person"].name))
+    return render_template(
+        "announcements/viewers.html",
+        item=item,
+        rows=rows,
+        seen_count=sum(1 for r in rows if r["seen"]),
     )
 
 

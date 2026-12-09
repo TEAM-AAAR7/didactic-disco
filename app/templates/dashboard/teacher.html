@@ -7,6 +7,7 @@
   <h1>Welcome back, {{ current_user.name.split(' ')[0] }}.</h1>
   <p>Teach your classes and keep an eye on students who are falling behind.</p>
 </section>
+{% include "partials/announcements_panel.html" %}
 
 <div class="stats">
   <div class="stat"><small>My classes</small><b>{{ t_stats.classes }}</b></div>

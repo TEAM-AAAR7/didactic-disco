@@ -1,0 +1,17 @@
+{% if ann_items %}
+<h2 class="section-title">Announcements</h2>
+{% for a in ann_items %}
+<div class="border-start border-3 border-dark ps-3 mb-3">
+  <div>
+    <b>{{ a.title }}</b>
+    {% if a.id in ann_fresh %}<span class="pill pill-warn">New</span>{% endif %}
+  </div>
+  <div class="text-muted small">
+    {{ a.author.name }} | {{ a.created_at.strftime('%d %b %Y') }}
+    {% if a.audience == 'CLASS' %}| {{ a.class_group.label }}{% endif %}
+  </div>
+  <p class="mb-0 mt-1" style="white-space: pre-line;">{{ a.body|truncate(220) }}</p>
+</div>
+{% endfor %}
+<a class="btn btn-outline-dark btn-sm mb-4" href="{{ url_for('announcements.index') }}">All announcements</a>
+{% endif %}

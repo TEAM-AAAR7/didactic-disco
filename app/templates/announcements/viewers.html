@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Who viewed | ARETE Stay.Ahead{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">{{ item.title }}</h1>
+<p class="text-muted">
+  {% if item.audience == 'CLASS' %}{{ item.class_group.label }}
+  {% else %}{{ {'ALL': 'Everyone', 'STUDENTS': 'All students', 'STAFF': 'All staff'}[item.audience] }}{% endif %}
+  | Posted {{ item.created_at.strftime('%d %b %Y') }}
+</p>
+
+<div class="stats">
+  <div class="stat"><small>Viewed</small><b>{{ seen_count }}</b></div>
+  <div class="stat"><small>Not viewed yet</small><b>{{ rows|length - seen_count }}</b></div>
+  <div class="stat"><small>Total</small><b>{{ rows|length }}</b></div>
+</div>
+
+<table class="table align-middle">
+  <thead><tr><th>Name</th><th>Login id</th><th>Role</th><th>Status</th><th>Viewed on</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ r.person.name }}</td>
+      <td>{{ r.person.login_id }}</td>
+      <td>{{ r.person.role.replace('_', ' ').title() }}</td>
+      <td><span class="pill pill-{{ 'ok' if r.seen else 'warn' }}">{{ 'Viewed' if r.seen else 'Not viewed' }}</span></td>
+      <td>{{ r.seen_at or '--' }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="text-muted">Nobody else is in this audience.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<a class="btn btn-outline-dark" href="{{ url_for('announcements.index') }}">Back</a>
+{% endblock %}
