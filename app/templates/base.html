@@ -150,6 +150,9 @@
       <a class="link {{ 'on' if request.endpoint == 'portal.results' }}" href="{{ url_for('portal.results') }}"><svg class="ic">
           <use href="#i-book" />
         </svg>My results</a>
+      <a class="link {{ 'on' if bp == 'goals' }}" href="{{ url_for('goals.index') }}"><svg class="ic">
+          <use href="#i-check" />
+        </svg>Study plan</a>
       {% endif %}
       <div class="side-foot">
         <div class="nav-label">UPDATES</div>

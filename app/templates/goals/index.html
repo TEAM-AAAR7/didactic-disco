@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}My Study Plan | ARETE Stay.Ahead{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">My study plan</h1>
+
+<form method="post" action="{{ url_for('goals.new_goal') }}" class="d-flex flex-wrap gap-2 mb-4">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input class="form-control form-control-sm" style="max-width: 320px;" name="title" maxlength="120"
+         placeholder="New goal, for example: Score 80% in Python" required>
+  <input class="form-control form-control-sm" style="max-width: 170px;" type="date" name="target_date">
+  <button class="btn btn-dark btn-sm">Add goal</button>
+</form>
+
+{% for g in goals %}
+<div class="mb-4">
+  <div class="d-flex justify-content-between align-items-center">
+    <div>
+      <b>{{ g.title }}</b>
+      {% if g.target_date %}<span class="text-muted small"> | target {{ g.target_date.strftime('%d %b %Y') }}</span>{% endif %}
+    </div>
+    <form method="post" action="{{ url_for('goals.archive', goal_id=g.id) }}" class="d-inline"
+          onsubmit="return confirm('Archive this goal?');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-outline-dark btn-sm">Archive</button>
+    </form>
+  </div>
+
+  <div class="meter ok mt-2"><i style="width: {{ g.percent }}%"></i></div>
+  <small class="text-muted">{{ g.done_count }} of {{ g.tasks|length }} tasks done ({{ g.percent }}%)</small>
+
+  <table class="table align-middle mt-2">
+    <tbody>
+    {% for t in g.tasks %}
+      <tr>
+        <td style="width:50px">
+          <form method="post" action="{{ url_for('goals.toggle_task', task_id=t.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-sm {{ 'btn-dark' if t.is_done else 'btn-outline-dark' }}"
+                    aria-label="Toggle done">{{ 'Done' if t.is_done else 'Mark' }}</button>
+          </form>
+        </td>
+        <td {% if t.is_done %}class="text-muted" style="text-decoration: line-through;"{% endif %}>{{ t.title }}</td>
+        <td class="text-muted small text-end">
+          {% if t.due_date %}
+            Due {{ t.due_date.strftime('%d %b') }}
+            {% if not t.is_done and t.due_date < today %}<span class="pill pill-low">Overdue</span>{% endif %}
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td class="text-muted">No tasks yet. Add the first one below.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <form method="post" action="{{ url_for('goals.add_task', goal_id=g.id) }}" class="d-flex flex-wrap gap-2">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input class="form-control form-control-sm" style="max-width: 320px;" name="title" maxlength="160"
+           placeholder="Add a task" required>
+    <input class="form-control form-control-sm" style="max-width: 170px;" type="date" name="due_date">
+    <button class="btn btn-outline-dark btn-sm">Add task</button>
+  </form>
+</div>
+{% else %}
+  <p class="text-muted">No goals yet. Add your first goal above, then break it into small tasks.</p>
+{% endfor %}
+{% endblock %}
