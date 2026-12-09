@@ -14,6 +14,7 @@ from app.blueprints.portal.routes import portal_bp
 from app.blueprints.risk.routes import risk_bp
 from app.blueprints.announcements.routes import announcements_bp
 from app.blueprints.reports.routes import reports_bp
+from app.blueprints.schedule.routes import schedule_bp
 def create_app():
     app = Flask(__name__)
     app.config["SECRET_KEY"] = "dev-change-this-later"
@@ -41,6 +42,7 @@ def create_app():
     app.register_blueprint(risk_bp)
     app.register_blueprint(announcements_bp)
     app.register_blueprint(reports_bp)
+    app.register_blueprint(schedule_bp)
     app.register_blueprint(marks_bp)
     app.register_blueprint(attendance_bp)
     app.register_blueprint(portal_bp)

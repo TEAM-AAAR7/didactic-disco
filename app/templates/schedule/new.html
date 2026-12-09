@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Add to Schedule | ARETE Stay.Ahead{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Add to schedule</h1>
+
+<form method="post" style="max-width: 560px;">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="mb-3">
+    <label class="form-label">Title</label>
+    <input class="form-control" name="title" maxlength="120" value="{{ form.title }}" placeholder="Internal Test 1" required>
+  </div>
+
+  <div class="row">
+    <div class="col-6 mb-3">
+      <label class="form-label">Type</label>
+      <select class="form-select" name="kind">
+        {% for k in kinds %}<option value="{{ k }}" {{ "selected" if k == form.kind }}>{{ k.title() }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-6 mb-3">
+      <label class="form-label">Date</label>
+      <input class="form-control" type="date" name="event_date" value="{{ form.event_date }}" required>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-6 mb-3">
+      <label class="form-label">Start time (optional)</label>
+      <input class="form-control" type="time" name="start_time" value="{{ form.start_time }}">
+    </div>
+    <div class="col-6 mb-3">
+      <label class="form-label">End time (optional)</label>
+      <input class="form-control" type="time" name="end_time" value="{{ form.end_time }}">
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Venue (optional)</label>
+    <input class="form-control" name="venue" maxlength="80" value="{{ form.venue }}">
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">For</label>
+    <select class="form-select" name="audience">
+      {% for a in audiences %}
+        <option value="{{ a }}" {{ "selected" if a == form.audience }}>
+          {{ {'ALL': 'Everyone', 'STUDENTS': 'All students', 'STAFF': 'All staff', 'CLASS': 'One class'}[a] }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Class (only when it is for one class)</label>
+    <select class="form-select" name="class_group_id">
+      <option value="">Choose a class</option>
+      {% for c in classes %}
+        <option value="{{ c.id }}" {{ "selected" if form.class_group_id == c.id|string }}>{{ c.label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Notes (optional)</label>
+    <textarea class="form-control" name="description" rows="3" maxlength="1000">{{ form.description }}</textarea>
+  </div>
+
+  <button class="btn btn-dark">Add</button>
+  <a class="btn btn-outline-dark" href="{{ url_for('schedule.index') }}">Cancel</a>
+</form>
+{% endblock %}

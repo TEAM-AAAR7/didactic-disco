@@ -1,0 +1,16 @@
+{% set up = upcoming_events() %}
+{% if up %}
+<h2 class="section-title">Coming up</h2>
+<table class="table align-middle mb-2">
+  <tbody>
+  {% for e in up %}
+    <tr>
+      <td style="width:130px">{{ e.event_date.strftime('%d %b %Y') }}</td>
+      <td><b>{{ e.title }}</b></td>
+      <td><span class="pill pill-{{ {'EXAM': 'low', 'EVENT': 'ok', 'HOLIDAY': 'warn'}[e.kind] }}">{{ e.kind.title() }}</span></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<a class="btn btn-outline-dark btn-sm mb-4" href="{{ url_for('schedule.index') }}">Full schedule</a>
+{% endif %}

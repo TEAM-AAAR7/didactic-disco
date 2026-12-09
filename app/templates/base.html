@@ -156,6 +156,9 @@
         <a class="link {{ 'on' if bp == 'announcements' }}" href="{{ url_for('announcements.index') }}"><svg class="ic">
             <use href="#i-users" />
           </svg>Announcements{% set n = unread_announcements() %}{% if n %} <span class="pill pill-warn">{{ n }}</span>{% endif %}</a>
+        <a class="link {{ 'on' if bp == 'schedule' }}" href="{{ url_for('schedule.index') }}"><svg class="ic">
+            <use href="#i-layers" />
+          </svg>Exams and events</a>
         <div class="who">
           <span class="avatar">{{ current_user.name[:1]|upper }}</span>
           <span class="who-text"><b>{{ current_user.name }}</b><small>{{ current_user.role.replace('_', ' ').title()

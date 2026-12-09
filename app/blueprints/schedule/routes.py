@@ -1,0 +1,141 @@
+from datetime import date, datetime
+
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask_login import current_user
+
+from app.extensions import db
+from app.models import ScheduleEvent
+from app.models.schedule import KINDS
+from app.services import announcement_service, schedule_service
+from app.services.authorization import roles_required
+
+schedule_bp = Blueprint("schedule", __name__, url_prefix="/schedule")
+
+ALL_ROLES = ("HOD", "CLASS_TEACHER", "LECTURER", "STUDENT")
+STAFF_ROLES = ("HOD", "CLASS_TEACHER", "LECTURER")
+VIEWS = ("upcoming", "past", "archived")
+
+
+@schedule_bp.app_context_processor
+def helpers():
+    def upcoming_events(limit=3):
+        if not current_user.is_authenticated:
+            return []
+        return schedule_service.visible_events(current_user, "upcoming").limit(limit).all()
+
+    return {"upcoming_events": upcoming_events}
+
+
+def parse_time(raw):
+    if not raw:
+        return None
+    return datetime.strptime(raw, "%H:%M").time()
+
+
+@schedule_bp.route("/")
+@roles_required(*ALL_ROLES)
+def index():
+    view = request.args.get("view", "upcoming")
+    if view not in VIEWS or (view == "archived" and current_user.role not in STAFF_ROLES):
+        view = "upcoming"
+    events = schedule_service.visible_events(current_user, view).limit(200).all()
+    return render_template(
+        "schedule/index.html",
+        events=events,
+        view=view,
+        can_post=current_user.role in STAFF_ROLES,
+        is_staff=current_user.role in STAFF_ROLES,
+    )
+
+
+@schedule_bp.route("/new", methods=["GET", "POST"])
+@roles_required(*STAFF_ROLES)
+def new():
+    is_hod = current_user.role == "HOD"
+    classes = announcement_service.postable_classes(current_user)
+    audiences = ("ALL", "STUDENTS", "STAFF", "CLASS") if is_hod else ("CLASS",)
+    kinds = KINDS if is_hod else ("EXAM", "EVENT")
+    form = {
+        "title": "", "kind": kinds[0], "event_date": "", "start_time": "",
+        "end_time": "", "venue": "", "description": "",
+        "audience": audiences[0], "class_group_id": "",
+    }
+
+    if request.method == "POST":
+        for key in form:
+            form[key] = request.form.get(key, "").strip()
+
+        errors = []
+        if not form["title"] or len(form["title"]) > 120:
+            errors.append("Title is required (maximum 120 characters).")
+        if form["kind"] not in kinds:
+            errors.append("Choose a valid type.")
+        if form["audience"] not in audiences:
+            errors.append("You cannot post to that audience.")
+        if len(form["venue"]) > 80:
+            errors.append("Venue is too long (maximum 80 characters).")
+        if len(form["description"]) > 1000:
+            errors.append("Description is too long (maximum 1000 characters).")
+
+        event_date = None
+        try:
+            event_date = date.fromisoformat(form["event_date"])
+        except ValueError:
+            errors.append("Enter a valid date.")
+
+        start = end = None
+        try:
+            start = parse_time(form["start_time"])
+            end = parse_time(form["end_time"])
+        except ValueError:
+            errors.append("Enter valid times.")
+        if start and end and end <= start:
+            errors.append("End time must be after the start time.")
+
+        class_id = None
+        if form["audience"] == "CLASS":
+            valid = {c.id for c in classes}
+            try:
+                class_id = int(form["class_group_id"])
+            except ValueError:
+                class_id = None
+            if class_id not in valid:
+                errors.append("Choose one of your classes.")
+
+        if errors:
+            for e in errors:
+                flash(e, "danger")
+        else:
+            db.session.add(
+                ScheduleEvent(
+                    title=form["title"],
+                    kind=form["kind"],
+                    description=form["description"] or None,
+                    event_date=event_date,
+                    start_time=start,
+                    end_time=end,
+                    venue=form["venue"] or None,
+                    audience=form["audience"],
+                    class_group_id=class_id,
+                    created_by=current_user.id,
+                )
+            )
+            db.session.commit()
+            flash("Added to the schedule.", "success")
+            return redirect(url_for("schedule.index"))
+
+    return render_template(
+        "schedule/new.html", classes=classes, audiences=audiences, kinds=kinds, form=form
+    )
+
+
+@schedule_bp.route("/<int:event_id>/archive", methods=["POST"])
+@roles_required(*STAFF_ROLES)
+def archive(event_id):
+    event = db.session.get(ScheduleEvent, event_id)
+    if event is None or not (current_user.role == "HOD" or event.created_by == current_user.id):
+        abort(404)
+    event.is_active = False   # archived, never deleted
+    db.session.commit()
+    flash("Event archived.", "success")
+    return redirect(url_for("schedule.index"))
