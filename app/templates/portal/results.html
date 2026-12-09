@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}My Results | ARETE Stay.Ahead{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">My results</h1>
+
+<div class="stats">
+  <div class="stat"><small>CGPA</small><b>{% if res.cgpa is not none %}{{ '%.2f' % res.cgpa }}{% else %}--{% endif %}</b></div>
+  <div class="stat"><small>Credits counted</small><b>{{ res.total_credits }}</b></div>
+  <div class="stat"><small>Arrears</small><b>{{ res.arrears }}</b></div>
+</div>
+
+<p class="text-muted">Based on the average of your internal assessments. Absent counts as 0.</p>
+
+{% for sem in res.semesters %}
+<div class="mb-4">
+  <b>Semester {{ sem.semester }}</b>
+  <span class="text-muted">| GPA {% if sem.gpa is not none %}{{ '%.2f' % sem.gpa }}{% else %}--{% endif %}</span>
+  <table class="table align-middle mt-2">
+    <thead><tr><th>Subject</th><th>Credits</th><th>Percentage</th><th>Grade</th><th>Points</th><th>Result</th></tr></thead>
+    <tbody>
+    {% for r in sem.subjects %}
+      <tr>
+        <td>{{ r.code }} - {{ r.name }}</td>
+        <td>{{ r.credits }}</td>
+        <td>{{ r.pct }}%</td>
+        <td>{{ r.grade }}</td>
+        <td>{{ r.points }}</td>
+        <td><span class="pill pill-{{ 'ok' if r.passed else 'low' }}">{{ 'Pass' if r.passed else 'Arrear' }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <p class="text-muted">No marks entered yet, so there are no results.</p>
+{% endfor %}
+{% endblock %}

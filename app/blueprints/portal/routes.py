@@ -1,6 +1,6 @@
 from flask import Blueprint, abort, render_template
 from flask_login import current_user
-
+from app.services import attendance_service, calculations, marks_service
 from app.models import Student
 from app.services import attendance_service, marks_service
 from app.services.authorization import roles_required
@@ -46,4 +46,14 @@ def marks():
         abort(404)
     return render_template(
         "portal/marks.html", groups=marks_service.student_marks(student)
+    )
+
+@portal_bp.route("/results")
+@roles_required("STUDENT")
+def results():
+    student = current_student()
+    if student is None:
+        abort(404)
+    return render_template(
+        "portal/results.html", res=calculations.student_results(student)
     )

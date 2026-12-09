@@ -144,6 +144,9 @@
       <a class="link {{ 'on' if request.endpoint == 'portal.marks' }}" href="{{ url_for('portal.marks') }}"><svg class="ic">
           <use href="#i-book" />
         </svg>My marks</a>
+      <a class="link {{ 'on' if request.endpoint == 'portal.results' }}" href="{{ url_for('portal.results') }}"><svg class="ic">
+          <use href="#i-book" />
+        </svg>My results</a>
       {% endif %}
       <div class="side-foot">
         <div class="who">
