@@ -3,7 +3,8 @@ from datetime import date, timedelta
 from flask import Blueprint, abort, render_template
 from flask_login import current_user, login_required
 
-from app.models import Assessment, AttendanceSession, TeachingAssignment
+from app.models import Assessment, AttendanceSession, Student, TeachingAssignment
+from app.services import attendance_service, calculations
 
 dashboard_bp = Blueprint("dashboard", __name__)
 
@@ -41,6 +42,38 @@ def teaching_context():
     }
 
 
+def student_context():
+    student = Student.query.filter_by(user_id=current_user.id).first()
+    if student is None:
+        return {"student": None}
+
+    overall = attendance_service.overall_attendance(student)
+    results = calculations.student_results(student)
+
+    if overall["status"] == "LOW" or results["arrears"]:
+        standing = ("HIGH", "Needs attention")
+    elif overall["status"] == "WARN":
+        standing = ("MEDIUM", "At risk")
+    elif overall["status"] == "NONE" and results["cgpa"] is None:
+        standing = ("NONE", "No data yet")
+    else:
+        standing = ("OK", "On track")
+
+    weakest = None
+    subjects = [r for r in attendance_service.subject_attendance(student) if r["pct"] is not None]
+    if subjects:
+        weakest = min(subjects, key=lambda r: r["pct"])
+
+    return {
+        "student": student,
+        "overall": overall,
+        "results": results,
+        "standing": standing,
+        "weakest": weakest,
+        "threshold": attendance_service.THRESHOLD,
+    }
+
+
 @dashboard_bp.route("/")
 @login_required
 def home():
@@ -50,4 +83,6 @@ def home():
     context = {}
     if current_user.role in ("LECTURER", "CLASS_TEACHER"):
         context = teaching_context()
+    elif current_user.role == "STUDENT":
+        context = student_context()
     return render_template(template, **context)

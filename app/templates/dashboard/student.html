@@ -1,25 +1,48 @@
 {% extends "base.html" %}
 {% block title %}Student Dashboard | ARETE Stay.Ahead{% endblock %}
 {% block content %}
-{% set a = my_attendance_summary() %}
-
 <section class="hero">
   <svg class="hero-mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M12 90 V12 H88 V76 H30 V30 H70 V58 H48"/></svg>
   <p class="eyebrow">STUDENT</p>
   <h1>Welcome back, {{ current_user.name.split(' ')[0] }}.</h1>
-  <p>Track your attendance and stay above the minimum.</p>
+  {% if student %}
+    <p>{{ student.register_no }} | {{ student.class_group.label }}</p>
+  {% else %}
+    <p>Your academic profile has not been set up yet. Ask the HOD.</p>
+  {% endif %}
 </section>
 
+{% if student %}
 <div class="stats">
   <div class="stat">
     <small>Attendance</small>
-    <b>{% if a and a.pct is not none %}{{ a.pct }}%{% else %}--{% endif %}</b>
+    <b>{% if overall.pct is not none %}{{ overall.pct }}%{% else %}--{% endif %}</b>
   </div>
-  <div class="stat"><small>CGPA</small><b>--</b></div>
+  <div class="stat">
+    <small>CGPA</small>
+    <b>{% if results.cgpa is not none %}{{ '%.2f' % results.cgpa }}{% else %}--{% endif %}</b>
+  </div>
+  <div class="stat"><small>Arrears</small><b>{{ results.arrears }}</b></div>
+  <div class="stat">
+    <small>Status</small>
+    <b><span class="pill pill-{{ {'HIGH': 'low', 'MEDIUM': 'warn', 'OK': 'ok', 'NONE': 'ok'}[standing[0]] }}">{{ standing[1] }}</span></b>
+  </div>
 </div>
 
-<h2 class="section-title">Open</h2>
+{% if overall.status in ['WARN', 'LOW'] %}
+  <div class="flash flash-info">
+    Your attendance is below {{ threshold }}%. Attend {{ overall.need }} classes in a row to get back on track.
+    {% if weakest %}Weakest subject: {{ weakest.code }} ({{ weakest.pct }}%).{% endif %}
+  </div>
+{% elif overall.status == 'OK' %}
+  <p class="text-muted">You can still miss {{ overall.can_miss }} classes and stay above {{ threshold }}%.</p>
+{% endif %}
+{% endif %}
+
+<h2 class="section-title">My record</h2>
 <div class="actions">
-  <a class="action" href="{{ url_for('portal.attendance') }}"><svg class="ic"><use href="#i-check"/></svg><h3>My attendance</h3><p>Subject-wise percentage and how many classes you can still miss.</p></a>
+  <a class="action" href="{{ url_for('portal.attendance') }}"><svg class="ic"><use href="#i-check"/></svg><h3>Attendance</h3><p>Subject-wise percentage and how many classes you can miss.</p></a>
+  <a class="action" href="{{ url_for('portal.marks') }}"><svg class="ic"><use href="#i-book"/></svg><h3>Marks</h3><p>Every assessment mark, grouped by subject.</p></a>
+  <a class="action" href="{{ url_for('portal.results') }}"><svg class="ic"><use href="#i-book"/></svg><h3>Results</h3><p>Semester GPA, CGPA and arrears.</p></a>
 </div>
 {% endblock %}
