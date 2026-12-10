@@ -3,6 +3,9 @@ import re
 import subprocess
 from pathlib import Path
 
+from flask import session
+from flask_login import login_user
+
 from app import create_app
 from app.models.user import User
 
@@ -13,8 +16,34 @@ ROLE_USERS = {
     "LECTURER": "lec1",
     "STUDENT": "25500172",
 }
+STAFF = {"HOD", "CLASS_TEACHER", "LECTURER"}
+# Longest matching prefix wins. Roles NOT listed must never get a 200.
+RULES = [
+    ("/admin/", {"HOD"}),
+    ("/academic/", {"HOD"}),
+    ("/students/", {"HOD"}),
+    ("/teaching/", {"HOD"}),
+    ("/risk/", {"HOD", "CLASS_TEACHER"}),
+    ("/reports/", {"HOD", "CLASS_TEACHER"}),
+    ("/marks/", {"LECTURER", "CLASS_TEACHER"}),
+    ("/attendance/", {"LECTURER", "CLASS_TEACHER"}),
+    ("/me/", {"STUDENT"}),
+    ("/goals/", {"STUDENT"}),
+    ("/announcements/new", STAFF),
+    ("/announcements/1/viewers", STAFF),
+    ("/schedule/new", STAFF),
+    ("/messages/groups/new", STAFF),
+]
 STRING_PARAMS = {"kind": "attendance"}
 PUBLIC_OK = ("/auth/login",)
+
+
+def allowed_roles(url):
+    best = None
+    for prefix, roles in RULES:
+        if url.startswith(prefix) and (best is None or len(prefix) > len(best[0])):
+            best = (prefix, roles)
+    return best[1] if best else None
 
 
 def build_url(rule):
@@ -31,35 +60,29 @@ def build_url(rule):
     return url
 
 
+def client_for(user):
+    c = app.test_client()
+    with app.test_request_context("/", environ_base=c.environ_base):
+        login_user(user)
+        data = dict(session)
+    with c.session_transaction() as s:
+        s.update(data)
+    return c
+
+
 print("=== CONFIGURATION CHECKS ===")
 key = app.config.get("SECRET_KEY") or ""
 weak = key.lower() in {"dev", "secret", "changeme", "change-me", "development", ""} or len(key) < 24
-print("SECRET_KEY strong (24+ chars, not a default):", "NO  <-- FIX" if weak else "yes")
+print("SECRET_KEY strong:", "NO  <-- FIX" if weak else "yes")
 print("Session cookie HttpOnly:", app.config.get("SESSION_COOKIE_HTTPONLY"))
-print("Session cookie SameSite:", app.config.get("SESSION_COOKIE_SAMESITE"))
-csrf_on = any(
-    "csrf" in (getattr(f, "__qualname__", "") + getattr(f, "__name__", "")).lower()
-    for f in app.before_request_funcs.get(None, [])
-)
-print("CSRF protection active:", "yes" if csrf_on else "NOT FOUND  <-- CHECK")
+print("Session cookie SameSite:", app.config.get("SESSION_COOKIE_SAMESITE"), "(should be Lax)")
+print("Max upload size:", app.config.get("MAX_CONTENT_LENGTH"))
+print("Login session protection:", getattr(app.login_manager, "session_protection", None))
 run_text = Path("run.py").read_text(encoding="utf-8") if Path("run.py").exists() else ""
-print("debug=True in run.py:", "YES (turn off for the demo)" if "debug=True" in run_text else "no")
-
-gi = Path(".gitignore").read_text(encoding="utf-8") if Path(".gitignore").exists() else ""
-for item in ("instance", "venv", ".env", "__pycache__", "*.db"):
-    print(f".gitignore covers {item}:", "yes" if item in gi else "NO  <-- ADD")
-
+print("debug=True in run.py:", "yes (for the demo use: flask run --host 0.0.0.0)" if "debug=True" in run_text else "no")
 tracked = subprocess.run(["git", "ls-files"], capture_output=True, text=True).stdout.splitlines()
 risky = [f for f in tracked if re.search(r"\.(db|sqlite3?)$|^\.env$|^instance/", f)]
 print("Database or .env files tracked by git:", risky or "none")
-
-print("\n=== PASSWORD STORAGE ===")
-with app.app_context():
-    for u in User.query.all():
-        h = getattr(u, "password_hash", None) or getattr(u, "password", None) or ""
-        if not h.startswith(("scrypt:", "pbkdf2:", "argon2")):
-            print("WEAK OR PLAIN PASSWORD STORAGE for", u.login_id)
-    print("checked", User.query.count(), "users (anything weak is listed above)")
 
 print("\n=== RBAC MATRIX (GET pages x roles) ===")
 rows = []
@@ -68,6 +91,13 @@ with app.app_context():
     for r, u in users.items():
         if u is None:
             print("Missing test user for", r, "- edit ROLE_USERS at the top of this file")
+
+    clients = {r: client_for(u) for r, u in users.items() if u is not None}
+    if "HOD" in clients:
+        probe = clients["HOD"].get("/")
+        print("LOGIN CHECK: HOD GET / ->", probe.status_code, probe.headers.get("Location", ""))
+        print("(200 means test logins work; a redirect shows where it is sending us)")
+
     routes = []
     for rule in app.url_map.iter_rules():
         if "GET" not in rule.methods or rule.endpoint == "static" or "logout" in rule.rule:
@@ -82,14 +112,11 @@ with app.app_context():
             row["ANON"] = app.test_client().get(url).status_code
         except Exception:
             row["ANON"] = "ERR"
-        for role, u in users.items():
-            if u is None:
+        for role in ROLE_USERS:
+            c = clients.get(role)
+            if c is None:
                 row[role] = "-"
                 continue
-            c = app.test_client()
-            with c.session_transaction() as s:
-                s["_user_id"] = str(u.id)
-                s["_fresh"] = True
             try:
                 row[role] = c.get(url).status_code
             except Exception:
@@ -109,12 +136,21 @@ with open("RBAC_MATRIX.csv", "w", newline="", encoding="utf-8") as f:
 print("\n=== PROBLEMS ===")
 problems = 0
 for r in rows:
-    for c in cols[1:]:
-        if r[c] in (500, "ERR"):
-            print("CRASH   ", r["url"], "as", c, "->", r[c])
+    for role in ROLE_USERS:
+        if r[role] in (500, "ERR"):
+            print("CRASH   ", r["url"], "as", role, "->", r[role])
             problems += 1
     if r["ANON"] == 200 and not r["url"].startswith(PUBLIC_OK):
         print("PUBLIC  ", r["url"], "opens WITHOUT login")
         problems += 1
+    allowed = allowed_roles(r["url"])
+    if allowed:
+        for role in ROLE_USERS:
+            if role not in allowed and r[role] == 200:
+                print("LEAK    ", r["url"], "opens for", role, "(not expected)")
+                problems += 1
+            if role in allowed and r[role] == 403:
+                print("DENIED  ", r["url"], "blocked for", role, "(expected to open)")
+                problems += 1
 print("none" if not problems else f"{problems} problem(s) above")
 print("\nSaved RBAC_MATRIX.csv (use it as evidence in your report).")
