@@ -1,156 +1,164 @@
+"""RBAC audit. Run: python security_audit.py
+Each role uses its own client. No outer app context during requests."""
 import csv
-import re
-import subprocess
-from pathlib import Path
-
-from flask import session
-from flask_login import login_user
+import sys
 
 from app import create_app
-from app.models.user import User
 
-app = create_app()
-ROLE_USERS = {
+ROLE_LOGINS = {
     "HOD": "hod001",
     "CLASS_TEACHER": "teacher1",
     "LECTURER": "lec1",
     "STUDENT": "25500172",
 }
+ROLES = list(ROLE_LOGINS)
 STAFF = {"HOD", "CLASS_TEACHER", "LECTURER"}
-# Longest matching prefix wins. Roles NOT listed must never get a 200.
-RULES = [
-    ("/admin/", {"HOD"}),
-    ("/academic/", {"HOD"}),
-    ("/students/", {"HOD"}),
-    ("/teaching/", {"HOD"}),
-    ("/risk/", {"HOD", "CLASS_TEACHER"}),
-    ("/reports/", {"HOD", "CLASS_TEACHER"}),
-    ("/marks/", {"LECTURER", "CLASS_TEACHER"}),
-    ("/attendance/", {"LECTURER", "CLASS_TEACHER"}),
-    ("/me/", {"STUDENT"}),
-    ("/goals/", {"STUDENT"}),
-    ("/announcements/new", STAFF),
-    ("/announcements/1/viewers", STAFF),
-    ("/schedule/new", STAFF),
-    ("/messages/groups/new", STAFF),
-]
-STRING_PARAMS = {"kind": "attendance"}
-PUBLIC_OK = ("/auth/login",)
+ALL = set(ROLES)
+
+# Edit this table to match your design. Key = blueprint name.
+EXPECTED = {
+    "admin": {"HOD"},
+    "academic": {"HOD"},
+    "students": {"HOD"},
+    "teaching": {"HOD"},
+    "attendance": {"CLASS_TEACHER", "LECTURER"},
+    "marks": {"CLASS_TEACHER", "LECTURER"},
+    "portal": {"STUDENT"},
+    "risk": {"HOD", "CLASS_TEACHER"},
+    "dashboard": ALL,
+    "announcements": ALL,
+    "reports": {"HOD", "CLASS_TEACHER"},
+    "schedule": ALL,
+    "goals": {"STUDENT"},
+    "qr": ALL,
+    "messages": ALL,
+}
+PUBLIC_BPS = {"auth", "static"}
+OVERRIDES = {
+    "/announcements/new": STAFF,
+    "/schedule/new": STAFF,
+    "/messages/groups/new": STAFF,
+}
+RISKY = ("logout", "delete", "close", "reset", "archive", "remove", "open", "start")
 
 
-def allowed_roles(url):
-    best = None
-    for prefix, roles in RULES:
-        if url.startswith(prefix) and (best is None or len(prefix) > len(best[0])):
-            best = (prefix, roles)
-    return best[1] if best else None
+def build_clients(app):
+    ids = {}
+    with app.app_context():
+        from app.models import User
+        for role, login in ROLE_LOGINS.items():
+            u = User.query.filter_by(login_id=login).first()
+            if u is None:
+                sys.exit(f"User {login} for {role} not found")
+            if u.role != role:
+                sys.exit(f"{login} has role {u.role}, expected {role}")
+            ids[role] = u.id
+    clients = {"ANON": app.test_client()}
+    for role, uid in ids.items():
+        c = app.test_client()
+        with c.session_transaction() as s:
+            s["_user_id"] = str(uid)
+            s["_fresh"] = True
+        clients[role] = c
+    return clients
 
 
-def build_url(rule):
-    url = rule.rule
-    for m in re.finditer(r"<(?:(\w+):)?(\w+)>", rule.rule):
-        converter, name = m.group(1), m.group(2)
-        if converter == "int":
-            value = "1"
-        elif name in STRING_PARAMS:
-            value = STRING_PARAMS[name]
-        else:
-            return None
-        url = re.sub(r"<(?:\w+:)?" + name + ">", value, url)
-    return url
+def status(client, path):
+    try:
+        r = client.get(path, follow_redirects=False)
+        code = r.status_code
+        if code in (301, 302, 303, 307, 308):
+            loc = r.headers.get("Location", "")
+            return ("LOGIN" if "login" in loc.lower() else "REDIR"), r
+        return str(code), r
+    except Exception as e:
+        return f"CRASH:{type(e).__name__}", None
 
 
-def client_for(user):
-    c = app.test_client()
-    with app.test_request_context("/", environ_base=c.environ_base):
-        login_user(user)
-        data = dict(session)
-    with c.session_transaction() as s:
-        s.update(data)
-    return c
+def main():
+    app = create_app()
+    app.config["PROPAGATE_EXCEPTIONS"] = False
+    clients = build_clients(app)
 
+    # sanity checks
+    s1, _ = status(clients["ANON"], "/")
+    s2, _ = status(clients["HOD"], "/")
+    s3, _ = status(clients["STUDENT"], "/risk/")
+    print(f"SANITY anon /={s1} (want REDIR/LOGIN) | HOD /={s2} (want 200) | STUDENT /risk/={s3} (want 403)")
+    if not (s1 in ("LOGIN", "REDIR") and s2 == "200" and s3 == "403"):
+        print("SANITY FAILED - audit invalid, CSV not written.")
+        print("Hint: if HOD / is not 200, check must_change_password or Flask-Login session protection.")
+        sys.exit(2)
 
-print("=== CONFIGURATION CHECKS ===")
-key = app.config.get("SECRET_KEY") or ""
-weak = key.lower() in {"dev", "secret", "changeme", "change-me", "development", ""} or len(key) < 24
-print("SECRET_KEY strong:", "NO  <-- FIX" if weak else "yes")
-print("Session cookie HttpOnly:", app.config.get("SESSION_COOKIE_HTTPONLY"))
-print("Session cookie SameSite:", app.config.get("SESSION_COOKIE_SAMESITE"), "(should be Lax)")
-print("Max upload size:", app.config.get("MAX_CONTENT_LENGTH"))
-print("Login session protection:", getattr(app.login_manager, "session_protection", None))
-run_text = Path("run.py").read_text(encoding="utf-8") if Path("run.py").exists() else ""
-print("debug=True in run.py:", "yes (for the demo use: flask run --host 0.0.0.0)" if "debug=True" in run_text else "no")
-tracked = subprocess.run(["git", "ls-files"], capture_output=True, text=True).stdout.splitlines()
-risky = [f for f in tracked if re.search(r"\.(db|sqlite3?)$|^\.env$|^instance/", f)]
-print("Database or .env files tracked by git:", risky or "none")
-
-print("\n=== RBAC MATRIX (GET pages x roles) ===")
-rows = []
-with app.app_context():
-    users = {r: User.query.filter_by(login_id=l).first() for r, l in ROLE_USERS.items()}
-    for r, u in users.items():
-        if u is None:
-            print("Missing test user for", r, "- edit ROLE_USERS at the top of this file")
-
-    clients = {r: client_for(u) for r, u in users.items() if u is not None}
-    if "HOD" in clients:
-        probe = clients["HOD"].get("/")
-        print("LOGIN CHECK: HOD GET / ->", probe.status_code, probe.headers.get("Location", ""))
-        print("(200 means test logins work; a redirect shows where it is sending us)")
-
-    routes = []
-    for rule in app.url_map.iter_rules():
-        if "GET" not in rule.methods or rule.endpoint == "static" or "logout" in rule.rule:
+    routes, skipped = [], []
+    for rule in sorted(app.url_map.iter_rules(), key=lambda r: r.rule):
+        if "GET" not in rule.methods:
             continue
-        url = build_url(rule)
-        if url:
-            routes.append(url)
+        bp = rule.endpoint.split(".")[0]
+        if bp in PUBLIC_BPS:
+            continue
+        if rule.arguments:
+            skipped.append(rule.rule)
+            continue
+        if any(w in rule.rule.lower() or w in rule.endpoint.lower() for w in RISKY):
+            skipped.append(rule.rule)
+            continue
+        routes.append((rule.rule, rule.endpoint, bp))
 
-    for url in sorted(set(routes)):
-        row = {"url": url}
-        try:
-            row["ANON"] = app.test_client().get(url).status_code
-        except Exception:
-            row["ANON"] = "ERR"
-        for role in ROLE_USERS:
-            c = clients.get(role)
-            if c is None:
-                row[role] = "-"
-                continue
-            try:
-                row[role] = c.get(url).status_code
-            except Exception:
-                row[role] = "ERR"
+    problems, rows = [], []
+    for path, endpoint, bp in routes:
+        exp = OVERRIDES.get(path) or EXPECTED.get(bp)
+        row = {"path": path, "endpoint": endpoint}
+        for who in ["ANON"] + ROLES:
+            st, _ = status(clients[who], path)
+            row[who] = st
+            if st.startswith("CRASH") or st == "500":
+                problems.append(f"CRASH   {who:13} {path} -> {st}")
+            elif who == "ANON":
+                if st == "200":
+                    problems.append(f"PUBLIC  {who:13} {path}")
+            elif exp is None:
+                pass
+            elif who in exp and st in ("403", "404", "LOGIN"):
+                problems.append(f"DENIED  {who:13} {path} -> {st}")
+            elif who not in exp and st == "200":
+                problems.append(f"LEAK    {who:13} {path} -> 200")
+        row["expected"] = "|".join(sorted(exp)) if exp else "UNDEFINED"
         rows.append(row)
 
-cols = ["url", "ANON", "HOD", "CLASS_TEACHER", "LECTURER", "STUDENT"]
-print(f"{'url':44}" + "".join(f"{c:>15}" for c in cols[1:]))
-for r in rows:
-    print(f"{r['url']:44}" + "".join(f"{str(r[c]):>15}" for c in cols[1:]))
+    cols = ["path", "endpoint", "expected", "ANON"] + ROLES
+    with open("RBAC_MATRIX.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=cols)
+        w.writeheader()
+        w.writerows(rows)
 
-with open("RBAC_MATRIX.csv", "w", newline="", encoding="utf-8") as f:
-    w = csv.DictWriter(f, fieldnames=cols)
-    w.writeheader()
-    w.writerows(rows)
+    print(f"\n{'PATH':32}" + "".join(f"{c[:9]:>11}" for c in ["ANON"] + ROLES))
+    for r in rows:
+        print(f"{r['path']:32}" + "".join(f"{r[c]:>11}" for c in ["ANON"] + ROLES))
 
-print("\n=== PROBLEMS ===")
-problems = 0
-for r in rows:
-    for role in ROLE_USERS:
-        if r[role] in (500, "ERR"):
-            print("CRASH   ", r["url"], "as", role, "->", r[role])
-            problems += 1
-    if r["ANON"] == 200 and not r["url"].startswith(PUBLIC_OK):
-        print("PUBLIC  ", r["url"], "opens WITHOUT login")
-        problems += 1
-    allowed = allowed_roles(r["url"])
-    if allowed:
-        for role in ROLE_USERS:
-            if role not in allowed and r[role] == 200:
-                print("LEAK    ", r["url"], "opens for", role, "(not expected)")
-                problems += 1
-            if role in allowed and r[role] == 403:
-                print("DENIED  ", r["url"], "blocked for", role, "(expected to open)")
-                problems += 1
-print("none" if not problems else f"{problems} problem(s) above")
-print("\nSaved RBAC_MATRIX.csv (use it as evidence in your report).")
+    undefined = sorted({r["endpoint"].split(".")[0] for r in rows if r["expected"] == "UNDEFINED"})
+    if undefined:
+        print("\nBlueprints with no EXPECTED entry:", ", ".join(undefined))
+    print(f"\nSkipped (params or state-changing): {len(skipped)}")
+    for s in skipped:
+        print("  ", s)
+
+    print("\nCONFIG")
+    for k in ("SESSION_COOKIE_SAMESITE", "SESSION_COOKIE_HTTPONLY",
+              "SESSION_COOKIE_SECURE", "MAX_CONTENT_LENGTH"):
+        print(f"  {k} = {app.config.get(k)}")
+    _, r = status(clients["ANON"], "/auth/login")
+    if r is not None:
+        for h in ("X-Content-Type-Options", "X-Frame-Options",
+                  "Content-Security-Policy", "Referrer-Policy"):
+            print(f"  header {h}: {r.headers.get(h, 'MISSING')}")
+
+    print("\nPROBLEMS" if problems else "\nNo problems found.")
+    for p in problems:
+        print("  ", p)
+    print("\nRBAC_MATRIX.csv written")
+    sys.exit(1 if problems else 0)
+
+
+if __name__ == "__main__":
+    main()

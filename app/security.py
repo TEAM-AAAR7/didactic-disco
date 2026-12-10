@@ -7,10 +7,12 @@ from app.extensions import db
 
 
 def init_security(app):
-    app.config.setdefault("SESSION_COOKIE_HTTPONLY", True)
-    app.config.setdefault("SESSION_COOKIE_SAMESITE", "Lax")
-    app.config.setdefault("PERMANENT_SESSION_LIFETIME", timedelta(hours=8))
-    app.config.setdefault("MAX_CONTENT_LENGTH", 2 * 1024 * 1024)  # 2 MB, enough for CSV import
+    app.config.update(
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+        PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
+        MAX_CONTENT_LENGTH=2 * 1024 * 1024,  # 2 MB, enough for CSV import
+    )
 
     @app.after_request
     def add_headers(response):
@@ -18,7 +20,6 @@ def init_security(app):
         response.headers.setdefault("X-Frame-Options", "DENY")
         response.headers.setdefault("Referrer-Policy", "same-origin")
         if not request.path.startswith("/static") and current_user.is_authenticated:
-            # stops the browser Back button showing private pages after logout
             response.headers["Cache-Control"] = "no-store"
         return response
 
