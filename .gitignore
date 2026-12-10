@@ -8,3 +8,4 @@ __pycache__/
 *.sqlite3
 .vscode/
 SavedPasswords*.md
+PROJECT_CONTEXT.txt
