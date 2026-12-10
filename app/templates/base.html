@@ -162,6 +162,9 @@
         <a class="link {{ 'on' if bp == 'schedule' }}" href="{{ url_for('schedule.index') }}"><svg class="ic">
             <use href="#i-layers" />
           </svg>Exams and events</a>
+        <a class="link {{ 'on' if bp == 'messages' }}" href="{{ url_for('messages.index') }}"><svg class="ic">
+            <use href="#i-user" />
+          </svg>Messages{% set mu = unread_messages() %}{% if mu %} <span class="pill pill-warn">{{ mu }}</span>{% endif %}</a>
         <div class="who">
           <span class="avatar">{{ current_user.name[:1]|upper }}</span>
           <span class="who-text"><b>{{ current_user.name }}</b><small>{{ current_user.role.replace('_', ' ').title()

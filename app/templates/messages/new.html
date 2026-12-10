@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}New Message | ARETE Stay.Ahead{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">New message</h1>
+
+{% if people %}
+<form method="post" style="max-width: 560px;">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="mb-3">
+    <label class="form-label">To</label>
+    <select class="form-select" name="to" required>
+      <option value="">Choose a person</option>
+      {% for p in people %}
+        <option value="{{ p.id }}" {{ "selected" if selected == p.id }}>{{ p.name }} ({{ p.role.replace('_', ' ').title() }})</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Message</label>
+    <textarea class="form-control" name="body" rows="5" maxlength="2000" required>{{ body }}</textarea>
+  </div>
+
+  <button class="btn btn-dark">Send</button>
+  <a class="btn btn-outline-dark" href="{{ url_for('messages.index') }}">Cancel</a>
+</form>
+{% else %}
+  <p class="text-muted">There is nobody you can message yet. Ask the HOD to set up your class and teachers.</p>
+{% endif %}
+{% endblock %}

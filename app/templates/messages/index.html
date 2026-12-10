@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Messages | ARETE Stay.Ahead{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Messages</h1>
+  <div>
+    <a class="btn btn-dark btn-sm" href="{{ url_for('messages.new') }}">New message</a>
+    {% if is_staff %}<a class="btn btn-outline-dark btn-sm" href="{{ url_for('messages.new_group') }}">New group</a>{% endif %}
+  </div>
+</div>
+
+<h2 class="section-title">Groups</h2>
+<table class="table align-middle">
+  <tbody>
+  {% for g in groups %}
+    <tr>
+      <td><a href="{{ url_for('messages.group_chat', group_id=g.id) }}"><b>{{ g.name }}</b></a></td>
+      <td><span class="pill pill-{{ 'ok' if g.group_type == 'CLASS' else 'warn' }}">{{ 'Class' if g.group_type == 'CLASS' else 'Group' }}</span></td>
+    </tr>
+  {% else %}
+    <tr><td class="text-muted">No groups yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2 class="section-title">Conversations</h2>
+<table class="table align-middle">
+  <tbody>
+  {% for c in convos %}
+    <tr>
+      <td>
+        <a href="{{ url_for('messages.thread', user_id=c.user.id) }}"><b>{{ c.user.name }}</b></a>
+        <span class="text-muted small">{{ c.user.role.replace('_', ' ').title() }}</span>
+        {% if c.unread %}<span class="pill pill-warn">{{ c.unread }} new</span>{% endif %}
+        <div class="text-muted small">{{ c.last.body|truncate(80) }}</div>
+      </td>
+      <td class="text-end text-muted small">{{ c.when }}</td>
+    </tr>
+  {% else %}
+    <tr><td class="text-muted">No conversations yet. Start one with New message.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
