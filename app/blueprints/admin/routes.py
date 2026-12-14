@@ -26,7 +26,7 @@ def create_user():
     role = request.form.get("role", "")
 
     if not login_id or not name or not email:
-        flash("Login ID, name and email are required." "danger")
+        flash("Login ID, name and email are required.", "danger")
         return redirect(url_for("admin.users"))
     if role not in VALID_ROLES:
         flash("Invalid role.", "danger")
