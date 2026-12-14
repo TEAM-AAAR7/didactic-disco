@@ -26,6 +26,36 @@ def helpers():
     return {"upcoming_events": upcoming_events}
 
 
+def times_overlap(a_start, a_end, b_start, b_end):
+    # A missing start time means the event lasts all day.
+    if a_start is None or b_start is None:
+        return True
+    a_end = a_end or a_start
+    b_end = b_end or b_start
+    return a_start == b_start or (a_start < b_end and b_start < a_end)
+
+
+def find_conflict(title, event_date, start, end, venue, audience, class_id):
+    same_day = ScheduleEvent.query.filter(
+        ScheduleEvent.event_date == event_date,
+        ScheduleEvent.is_active.is_(True),
+    ).all()
+    title_key = title.strip().lower()
+    venue_key = (venue or "").strip().lower()
+    for ev in same_day:
+        ev_venue = (ev.venue or "").strip().lower()
+        same_scope = ev.audience == audience and ev.class_group_id == class_id
+        same_title = ev.title.strip().lower() == title_key
+        same_slot = ev.start_time == start or (venue_key and ev_venue == venue_key)
+        if same_scope and same_title and same_slot:
+            return f"'{ev.title}' is already scheduled on this date."
+        if venue_key and ev_venue == venue_key and times_overlap(
+            start, end, ev.start_time, ev.end_time
+        ):
+            return f"Venue '{ev.venue}' is already booked at that time by '{ev.title}'."
+    return None
+
+
 def parse_time(raw):
     if not raw:
         return None
@@ -101,6 +131,14 @@ def new():
                 class_id = None
             if class_id not in valid:
                 errors.append("Choose one of your classes.")
+
+        if not errors:
+            conflict = find_conflict(
+                form["title"], event_date, start, end, form["venue"],
+                form["audience"], class_id,
+            )
+            if conflict:
+                errors.append(conflict)
 
         if errors:
             for e in errors:
