@@ -1,4 +1,4 @@
-# ARETE_Stay.Ahead
+﻿# ARETE_Stay.Ahead
 
 Academic performance, attendance, student planning and monitoring platform.
 Diploma in Information Technology final-year capstone, 2026.
@@ -23,7 +23,7 @@ Jinja2, Bootstrap 5, SQLite (portable to MySQL/PostgreSQL), segno (QR).
 
 ## Setup (Windows PowerShell)
 ```powershell
-git clone [https://github.com/TEAM-AAAR7/didactic-disco.git](https://github.com/TEAM-AAAR7/didactic-disco.git)
+git clone https://github.com/TEAM-AAAR7/didactic-disco.git
 cd didactic-disco
 python -m venv venv
 .\venv\Scripts\Activate.ps1
