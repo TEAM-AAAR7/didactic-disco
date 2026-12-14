@@ -21,9 +21,7 @@ from app.blueprints.messages.routes import messages_bp
 from app.security import init_security
 def create_app():
     app = Flask(__name__)
-    app.config["SECRET_KEY"] = "dev-change-this-later"
-    app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///arete.db"
-    app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
     app.config.from_object("config.Config")
 
     db.init_app(app)
