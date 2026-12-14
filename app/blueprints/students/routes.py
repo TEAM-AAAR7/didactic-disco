@@ -5,7 +5,8 @@ import secrets
 import string
 from itertools import islice
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from sqlalchemy import or_
 from sqlalchemy.exc import IntegrityError
 
 from app.extensions import db
@@ -59,12 +60,23 @@ def student_list():
     query = Student.query
     if class_id:
         query = query.filter_by(class_group_id=class_id)
+    q = request.args.get("q", "").strip()[:50]
+    if q:
+        like = f"%{q}%"
+        query = query.join(User, Student.user_id == User.id).filter(
+            or_(
+                Student.register_no.ilike(like),
+                User.name.ilike(like),
+                User.email.ilike(like),
+            )
+        )
     rows = query.order_by(Student.register_no).all()
     return render_template(
         "students/student_list.html",
         students=rows,
         classes=active_classes(),
         class_id=class_id,
+        q=q,
     )
 
 
@@ -222,4 +234,62 @@ def import_students():
         created=created,
         failed=failed,
         target_class=target_class,
+    )
+
+
+# ---------- Edit one ----------
+
+@students_bp.route("/<int:student_id>/edit", methods=["GET", "POST"])
+@roles_required("HOD")
+def edit_student(student_id):
+    student = db.session.get(Student, student_id)
+    if student is None:
+        abort(404)
+
+    classes = active_classes()
+    if student.class_group not in classes:
+        classes = [student.class_group] + classes
+
+    form = {
+        "name": student.user.name,
+        "email": student.user.email,
+        "phone": student.phone or "",
+        "class_group_id": student.class_group_id,
+    }
+
+    if request.method == "POST":
+        form["name"] = request.form.get("name", "").strip()
+        form["email"] = request.form.get("email", "").strip().lower()
+        form["phone"] = request.form.get("phone", "").strip()
+        form["class_group_id"] = request.form.get("class_group_id", type=int)
+
+        error = validate_student_fields(
+            student.register_no, form["name"], form["email"], form["phone"]
+        )
+        if error is None and not any(c.id == form["class_group_id"] for c in classes):
+            error = "Choose a valid class."
+        if error is None:
+            clash = User.query.filter(
+                User.email == form["email"], User.id != student.user_id
+            ).first()
+            if clash:
+                error = "That email is already used by another account."
+
+        if error:
+            flash(error, "danger")
+        else:
+            student.user.name = form["name"]
+            student.user.email = form["email"]
+            student.phone = form["phone"] or None
+            student.class_group_id = form["class_group_id"]
+            try:
+                db.session.commit()
+                flash("Student updated.", "success")
+                return redirect(url_for("students.student_list"))
+            except IntegrityError:
+                db.session.rollback()
+                flash("Could not save. That email may already exist.", "danger")
+
+    return render_template(
+        "students/student_edit.html", student=student, classes=classes, form=form
     )

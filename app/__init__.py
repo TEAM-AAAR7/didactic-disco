@@ -25,6 +25,13 @@ def create_app():
     app.config.from_object("config.Config")
 
     db.init_app(app)
+
+    @app.template_filter("first_name")
+    def first_name(full_name):
+        parts = (full_name or "").split()
+        while len(parts) > 1 and parts[0].endswith("."):
+            parts.pop(0)
+        return parts[0] if parts else ""
     migrate.init_app(app, db)
     login_manager.init_app(app)
     csrf.init_app(app)

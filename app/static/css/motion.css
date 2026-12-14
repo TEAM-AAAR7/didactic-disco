@@ -1,0 +1,33 @@
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+
+  ::view-transition-old(root) { animation: 140ms ease-in both arete-fade-out; }
+  ::view-transition-new(root) { animation: 220ms ease-out both arete-fade-in; }
+
+  @keyframes arete-fade-out { to { opacity: 0; } }
+  @keyframes arete-fade-in { from { opacity: 0; } }
+  @keyframes arete-rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  h1, .card, .flash, table, .stat {
+    animation: arete-rise 320ms cubic-bezier(.2, .7, .2, 1) backwards;
+  }
+  .stat:nth-child(2) { animation-delay: 60ms; }
+  .stat:nth-child(3) { animation-delay: 120ms; }
+  .stat:nth-child(4) { animation-delay: 180ms; }
+  table { animation-delay: 80ms; }
+
+  .btn {
+    transition: transform 120ms ease, background-color 120ms ease, border-color 120ms ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(0) scale(.98); }
+
+  .stat { transition: transform 160ms ease, box-shadow 160ms ease; }
+  .stat:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0, 0, 0, .08); }
+
+  tbody tr { transition: background-color 120ms ease; }
+  tbody tr:hover { background-color: rgba(127, 127, 127, .08); }
+}

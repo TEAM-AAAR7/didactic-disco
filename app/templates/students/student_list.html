@@ -3,22 +3,30 @@
 {% block content %}
 <h1 class="h3 mb-4">Students</h1>
 
-<div class="d-flex gap-2 mb-3">
+<div class="d-flex flex-wrap gap-2 mb-3">
   <a class="btn btn-dark btn-sm" href="{{ url_for('students.new_student') }}">New student</a>
-    <a class="btn btn-outline-dark btn-sm" href="{{ url_for('students.import_students') }}">Import CSV</a>
-  <form method="get" class="d-flex gap-2">
+  <a class="btn btn-outline-dark btn-sm" href="{{ url_for('students.import_students') }}">Import CSV</a>
+  <form method="get" class="d-flex flex-wrap gap-2">
+    <input class="form-control form-control-sm" style="max-width: 240px;" type="search" name="q"
+           value="{{ q }}" placeholder="Search name, register no or email">
     <select class="form-select form-select-sm" name="class_id" onchange="this.form.submit()">
       <option value="">All classes</option>
       {% for c in classes %}
         <option value="{{ c.id }}" {{ "selected" if c.id == class_id }}>{{ c.label }}</option>
       {% endfor %}
     </select>
+    <button class="btn btn-outline-dark btn-sm" type="submit">Search</button>
+    {% if q or class_id %}
+      <a class="btn btn-outline-dark btn-sm" href="{{ url_for('students.student_list') }}">Clear</a>
+    {% endif %}
   </form>
 </div>
 
+<p class="text-muted small">{{ students|length }} student{{ "" if students|length == 1 else "s" }}</p>
+
 <table class="table align-middle">
   <thead>
-    <tr><th>Register no</th><th>Name</th><th>Class</th><th>Email</th><th>Status</th></tr>
+    <tr><th>Register no</th><th>Name</th><th>Class</th><th>Email</th><th>Status</th><th></th></tr>
   </thead>
   <tbody>
   {% for s in students %}
@@ -28,9 +36,12 @@
       <td>{{ s.class_group.label }}</td>
       <td>{{ s.user.email }}</td>
       <td>{{ s.user.status }}</td>
+      <td class="text-end">
+        <a class="btn btn-outline-dark btn-sm" href="{{ url_for('students.edit_student', student_id=s.id) }}">Edit</a>
+      </td>
     </tr>
   {% else %}
-    <tr><td colspan="5" class="text-muted">No students yet.</td></tr>
+    <tr><td colspan="6" class="text-muted">No students found.</td></tr>
   {% endfor %}
   </tbody>
 </table>

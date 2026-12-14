@@ -6,7 +6,7 @@
 <section class="hero">
   <svg class="hero-mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M12 90 V12 H88 V76 H30 V30 H70 V58 H48"/></svg>
   <p class="eyebrow">HEAD OF DEPARTMENT</p>
-  <h1>Welcome back, {{ current_user.name.split(' ')[0] }}.</h1>
+  <h1>Welcome back, {{ current_user.name|first_name }}.</h1>
   <p>Set up your classes, subjects and staff. Lecturers take attendance from there.</p>
 </section>
 {% include "partials/announcements_panel.html" %}
