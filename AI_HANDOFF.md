@@ -43,3 +43,12 @@ Future scope: biometric attendance, email/OTP reset, CSP hardening, HTTPS.
 - Assumed grade scale and risk thresholds are placeholders until the HOD confirms.
 
 Reply "ready", then give me the next exact step.
+## Update 14 Dec 2026 (late)
+- Branch feature/schedule-attendance-fixes (commit 66efed5), pushed, NOT merged to main, NOT browser-tested.
+- main = verified version (c5b6b94): audits pass (RBAC 0 problems, IDOR 24/24), fresh-install tested, setup.bat / start.bat / setup_clean.bat / create_admin.py exist.
+- On the branch: schedule duplicate and venue-clash check, schedule edit, student edit and search, motion.css, polish.css, polish.js, first_name filter for dashboard greetings, QR box size fix, admin flash comma fix.
+- Untested on the branch: schedule clash cases, /schedule/<id>/edit, /students/<id>/edit, first-name greeting, login animation.
+- Next: finish the login page redesign (bigger form, iOS-style liquid ripple and glow), edit forms for users/classes/subjects/teaching assignments, HOD-only password reset, class teacher adds students (own class only).
+- Later: dashboard widget choice, start-of-day briefing card, re-auth for sensitive pages plus idle timeout, profile pictures, homework module (decide: teaching assignment vs homework).
+- Deferred: audio messages (needs HTTPS), multiple organizations.
+- Rules: after each change run python -m compileall app, python security_audit.py, python audit_idor.py. Merge to main only after a browser test.
