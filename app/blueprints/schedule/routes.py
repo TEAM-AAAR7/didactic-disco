@@ -35,7 +35,17 @@ def times_overlap(a_start, a_end, b_start, b_end):
     return a_start == b_start or (a_start < b_end and b_start < a_end)
 
 
-def find_conflict(title, event_date, start, end, venue, audience, class_id, exclude_id=None):
+def shares_students(a_audience, a_class, b_audience, b_class):
+    """True when two schedule items reach at least one common student."""
+    if "STAFF" in (a_audience, b_audience):
+        return False
+    if a_audience in ("ALL", "STUDENTS") or b_audience in ("ALL", "STUDENTS"):
+        return True
+    return a_class == b_class
+
+
+def find_conflict(title, event_date, start, end, venue, audience, class_id,
+                  exclude_id=None, kind=None):
     same_day = ScheduleEvent.query.filter(
         ScheduleEvent.event_date == event_date,
         ScheduleEvent.is_active.is_(True),
@@ -51,6 +61,12 @@ def find_conflict(title, event_date, start, end, venue, audience, class_id, excl
         same_slot = ev.start_time == start or (venue_key and ev_venue == venue_key)
         if same_scope and same_title and same_slot:
             return f"'{ev.title}' is already scheduled on this date."
+        if (
+            kind == "EXAM" and ev.kind == "EXAM" and start and ev.start_time
+            and shares_students(ev.audience, ev.class_group_id, audience, class_id)
+            and times_overlap(start, end, ev.start_time, ev.end_time)
+        ):
+            return f"Students already have the exam '{ev.title}' at that time."
         if venue_key and ev_venue == venue_key and times_overlap(
             start, end, ev.start_time, ev.end_time
         ):
@@ -137,7 +153,7 @@ def new():
         if not errors:
             conflict = find_conflict(
                 form["title"], event_date, start, end, form["venue"],
-                form["audience"], class_id,
+                form["audience"], class_id, kind=form["kind"],
             )
             if conflict:
                 errors.append(conflict)
@@ -253,7 +269,7 @@ def edit(event_id):
         if not errors:
             conflict = find_conflict(
                 form["title"], event_date, start, end, form["venue"],
-                form["audience"], class_id, exclude_id=event.id,
+                form["audience"], class_id, exclude_id=event.id, kind=form["kind"],
             )
             if conflict:
                 errors.append(conflict)

@@ -10,3 +10,5 @@ __pycache__/
 SavedPasswords*.md
 PROJECT_CONTEXT.txt
 backups/
+
+*.zip
