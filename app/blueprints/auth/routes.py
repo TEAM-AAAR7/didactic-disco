@@ -57,8 +57,7 @@ def change_password():
         current_password = request.form.get("current_password", "")
         new_password = request.form.get("new_password", "")
         confirm_password = request.form.get("confirm_password", "")
-
-        if not current_user.check_password(current_password):
+        if not current_user.must_change_password and not current_user.check_password(current_password):
             flash("Current password is incorrect.", "danger")
         elif error := password_error(new_password):
             flash(error, "danger")
