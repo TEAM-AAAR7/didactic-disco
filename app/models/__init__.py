@@ -9,3 +9,4 @@ from app.models.messaging import MessageGroup, GroupMember, Message
 from app.models.academic import (
     Department, ClassGroup, Subject, Student, TeachingAssignment,
 )
+from app.models.registration import RegistrationRequest

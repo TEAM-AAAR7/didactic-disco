@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Create account | ARETE Stay.Ahead{% endblock %}
+{% block content %}
+<h1 class="auth-title">Create account</h1>
+<p class="auth-sub">For students. Your class teacher or HOD approves it.</p>
+
+<form method="post" class="auth-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% for field, label, type, fill in [
+      ('register_no', 'Register number', 'text', 'username'),
+      ('name', 'Full name', 'text', 'name'),
+      ('email', 'Email', 'email', 'email')] %}
+  <div class="mb-3">
+    <label for="{{ field }}" class="form-label">{{ label }}</label>
+    <input type="{{ type }}" class="form-control" id="{{ field }}" name="{{ field }}"
+           value="{{ form.get(field, '') }}" autocomplete="{{ fill }}" required>
+  </div>
+  {% endfor %}
+  <div class="mb-3">
+    <label for="class_group_id" class="form-label">Class</label>
+    <select class="form-select" id="class_group_id" name="class_group_id" required>
+      <option value="">Choose your class</option>
+      {% for c in classes %}
+      <option value="{{ c.id }}" {{ 'selected' if form.get('class_group_id') == c.id|string }}>{{ c.label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="mb-3">
+    <label for="password" class="form-label">Password</label>
+    <div class="pw-field">
+      <input type="password" class="form-control" id="password" name="password" autocomplete="new-password" minlength="8" required>
+      <button type="button" class="pw-toggle" data-pw-toggle="password" aria-label="Show password">Show</button>
+    </div>
+    <div class="form-text">At least 8 characters, with a letter and a number.</div>
+  </div>
+  <div class="mb-4">
+    <label for="confirm_password" class="form-label">Confirm password</label>
+    <input type="password" class="form-control" id="confirm_password" name="confirm_password" autocomplete="new-password" required>
+  </div>
+  <button type="submit" class="btn btn-dark btn-lg w-100">Create account</button>
+</form>
+<p class="auth-sub text-center mt-3 mb-0">Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+{% endblock %}

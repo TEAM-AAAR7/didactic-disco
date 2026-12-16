@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Account requests | ARETE Stay.Ahead{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Account requests</h1>
+<p class="text-muted">Check the register number against your class list before approving.</p>
+<table class="table align-middle">
+  <thead><tr><th>Register no</th><th>Name</th><th>Class</th><th>Email</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ r.register_no }}</td><td>{{ r.name }}</td><td>{{ r.class_group.label }}</td><td>{{ r.email }}</td>
+      <td class="text-end">
+        {% for action, label, style in [('approve', 'Approve', 'btn-dark'), ('reject', 'Reject', 'btn-outline-dark')] %}
+        <form method="post" action="{{ url_for('registration.decide', request_id=r.id, action=action) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn {{ style }} btn-sm">{{ label }}</button>
+        </form>
+        {% endfor %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5">No requests waiting.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

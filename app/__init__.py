@@ -19,6 +19,7 @@ from app.blueprints.goals.routes import goals_bp
 from app.blueprints.qr.routes import qr_bp
 from app.blueprints.messages.routes import messages_bp
 from app.security import init_security
+from app.blueprints.registration.routes import registration_bp
 def create_app():
     app = Flask(__name__)
 
@@ -55,6 +56,7 @@ def create_app():
     app.register_blueprint(goals_bp)
     app.register_blueprint(qr_bp)
     app.register_blueprint(messages_bp)
+    app.register_blueprint(registration_bp)
     init_security(app)
     app.register_blueprint(marks_bp)
     app.register_blueprint(attendance_bp)

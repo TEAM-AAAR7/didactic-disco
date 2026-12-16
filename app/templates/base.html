@@ -133,6 +133,9 @@
       {% endif %}
       {% if current_user.role in ['HOD', 'CLASS_TEACHER'] %}
       <div class="nav-label">MONITORING</div>
+      <a class="link {{ 'on' if bp == 'registration' }}" href="{{ url_for('registration.requests_list') }}"><svg class="ic">
+          <use href="#i-user" />
+        </svg>Account requests</a>
       <a class="link {{ 'on' if bp == 'risk' }}" href="{{ url_for('risk.index') }}"><svg class="ic">
           <use href="#i-users" />
         </svg>At-risk students</a>
