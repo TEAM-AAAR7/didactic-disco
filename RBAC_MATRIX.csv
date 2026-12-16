@@ -7,7 +7,11 @@ path,endpoint,expected,ANON,HOD,CLASS_TEACHER,LECTURER,STUDENT
 /admin/users,admin.users,HOD,LOGIN,200,403,403,403
 /announcements/,announcements.index,CLASS_TEACHER|HOD|LECTURER|STUDENT,LOGIN,200,200,200,200
 /announcements/new,announcements.new,CLASS_TEACHER|HOD|LECTURER,LOGIN,200,200,200,403
+/assignments/,assignments.index,CLASS_TEACHER|HOD|LECTURER,LOGIN,200,200,200,403
+/assignments/mine,assignments.mine,STUDENT,LOGIN,403,403,403,200
+/assignments/new,assignments.create,CLASS_TEACHER|HOD|LECTURER,LOGIN,200,200,REDIR,403
 /attendance/,attendance.my_classes,CLASS_TEACHER|LECTURER,LOGIN,403,200,200,403
+/auth/register,registration.register,UNDEFINED,LOGIN,REDIR,REDIR,REDIR,REDIR
 /goals/,goals.index,STUDENT,LOGIN,403,403,403,200
 /marks/,marks.index,CLASS_TEACHER|LECTURER,LOGIN,403,200,200,403
 /me/attendance,portal.attendance,STUDENT,LOGIN,403,403,403,200
@@ -20,8 +24,8 @@ path,endpoint,expected,ANON,HOD,CLASS_TEACHER,LECTURER,STUDENT
 /risk/,risk.index,CLASS_TEACHER|HOD,LOGIN,200,200,403,403
 /schedule/,schedule.index,CLASS_TEACHER|HOD|LECTURER|STUDENT,LOGIN,200,200,200,200
 /schedule/new,schedule.new,CLASS_TEACHER|HOD|LECTURER,LOGIN,200,200,200,403
-/students/,students.student_list,HOD,LOGIN,200,403,403,403
+/students/,students.student_list,CLASS_TEACHER|HOD,LOGIN,200,200,403,403
 /students/import,students.import_students,HOD,LOGIN,200,403,403,403
-/students/new,students.new_student,HOD,LOGIN,200,403,403,403
+/students/new,students.new_student,CLASS_TEACHER|HOD,LOGIN,200,200,403,403
 /teaching/,teaching.assignment_list,HOD,LOGIN,200,403,403,403
 /teaching/new,teaching.new_assignment,HOD,LOGIN,200,403,403,403

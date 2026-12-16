@@ -308,3 +308,50 @@ def grade_submission(submission_id):
         flash("Grade saved.", "success")
 
     return redirect(url_for("assignments.detail", assignment_id=assignment.id))
+
+
+@assignments_bp.route("/<int:assignment_id>/edit", methods=["GET", "POST"])
+@roles_required(*STAFF_ROLES)
+def edit(assignment_id):
+    item = db.session.get(StudentAssignment, assignment_id)
+    if item is None or not staff_can_access(item):
+        abort(404)
+
+    if request.method == "POST":
+        title = request.form.get("title", "").strip()
+        instructions = request.form.get("instructions", "").strip()
+        due_raw = request.form.get("due_date", "").strip()
+        marks_raw = request.form.get("max_marks", "").strip()
+        due_date = None
+        max_marks = None
+        error = None
+
+        if not 3 <= len(title) <= 120:
+            error = "Assignment title must be 3-120 characters."
+        elif not 5 <= len(instructions) <= 10000:
+            error = "Instructions must be 5-10,000 characters."
+        elif due_raw:
+            try:
+                due_date = date.fromisoformat(due_raw)
+            except ValueError:
+                error = "Enter a valid due date."
+        if error is None and marks_raw:
+            try:
+                max_marks = int(marks_raw)
+                if not 1 <= max_marks <= 10000:
+                    raise ValueError
+            except ValueError:
+                error = "Maximum marks must be a whole number between 1 and 10,000."
+
+        if error:
+            flash(error, "danger")
+        else:
+            item.title = title
+            item.instructions = instructions
+            item.due_date = due_date
+            item.max_marks = max_marks
+            db.session.commit()
+            flash("Assignment updated.", "success")
+            return redirect(url_for("assignments.detail", assignment_id=item.id))
+
+    return render_template("assignments/edit.html", assignment=item)

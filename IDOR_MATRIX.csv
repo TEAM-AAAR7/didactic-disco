@@ -4,8 +4,6 @@ CLASS_TEACHER,/risk/student/2,deny,404,PASS,other-class student
 HOD,/risk/student/1,ok,200,PASS,HOD sees all
 STUDENT,/risk/student/1,deny,403,PASS,student role blocked
 LECTURER,/risk/student/1,deny,403,PASS,lecturer role blocked
-LECTURER,/attendance/mark/4,ok,200,PASS,own assignment
-LECTURER,/marks/assignment/4/new,ok,200,PASS,own assignment
 LECTURER,/attendance/mark/1,deny,404,PASS,other lecturer's assignment
 LECTURER,/marks/assignment/1/new,deny,404,PASS,other lecturer's assignment
 CLASS_TEACHER,/attendance/mark/1,deny,404,PASS,other lecturer's assignment
@@ -21,5 +19,6 @@ STUDENT,/reports/results/1,deny,403,PASS,student role blocked
 LECTURER,/reports/results/1,deny,403,PASS,lecturer role blocked
 STUDENT,/messages/with/2,ok,200,PASS,own class teacher
 STUDENT,/messages/with/5,ok,200,PASS,HOD
+STUDENT,/messages/with/29,deny,404,PASS,staff not of my class
 STUDENT,/messages/with/10,deny,404,PASS,students cannot DM students
 LECTURER,/messages/with/10,deny,404,PASS,student of a class I do not teach

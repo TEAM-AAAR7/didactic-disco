@@ -184,3 +184,67 @@ def archive(announcement_id):
     db.session.commit()
     flash("Announcement archived.", "success")
     return redirect(url_for("announcements.index"))
+
+
+@announcements_bp.route("/<int:announcement_id>/edit", methods=["GET", "POST"])
+@roles_required(*STAFF_ROLES)
+def edit(announcement_id):
+    item = db.session.get(Announcement, announcement_id)
+    if item is None or not (current_user.role == "HOD" or item.created_by == current_user.id):
+        abort(404)
+
+    classes = announcement_service.postable_classes(current_user)
+    if item.class_group is not None and all(c.id != item.class_group_id for c in classes):
+        classes = [item.class_group] + classes
+
+    allowed = ("ALL", "STUDENTS", "STAFF", "CLASS") if current_user.role == "HOD" else ("CLASS",)
+    form = {
+        "title": item.title,
+        "body": item.body,
+        "audience": item.audience,
+        "class_group_id": str(item.class_group_id) if item.class_group_id else "",
+    }
+
+    if request.method == "POST":
+        form["title"] = request.form.get("title", "").strip()
+        form["body"] = request.form.get("body", "").strip()
+        form["audience"] = request.form.get("audience", "")
+        form["class_group_id"] = request.form.get("class_group_id", "")
+
+        errors = []
+        if not form["title"] or len(form["title"]) > 120:
+            errors.append("Title is required (maximum 120 characters).")
+        if not form["body"] or len(form["body"]) > 2000:
+            errors.append("Message is required (maximum 2000 characters).")
+        if form["audience"] not in allowed:
+            errors.append("You cannot post to that audience.")
+
+        class_id = None
+        if form["audience"] == "CLASS":
+            valid = {c.id for c in classes}
+            try:
+                class_id = int(form["class_group_id"])
+            except ValueError:
+                class_id = None
+            if class_id not in valid:
+                errors.append("Choose one of your classes.")
+
+        if errors:
+            for e in errors:
+                flash(e, "danger")
+        else:
+            item.title = form["title"]
+            item.body = form["body"]
+            item.audience = form["audience"]
+            item.class_group_id = class_id
+            db.session.commit()
+            flash("Announcement updated.", "success")
+            return redirect(url_for("announcements.index"))
+
+    return render_template(
+        "announcements/edit.html",
+        item=item,
+        classes=classes,
+        allowed=allowed,
+        form=form,
+    )

@@ -19,7 +19,7 @@ ALL = set(ROLES)
 EXPECTED = {
     "admin": {"HOD"},
     "academic": {"HOD"},
-    "students": {"HOD"},
+    "students": {"HOD", "CLASS_TEACHER"},
     "teaching": {"HOD"},
     "attendance": {"CLASS_TEACHER", "LECTURER"},
     "marks": {"CLASS_TEACHER", "LECTURER"},
@@ -32,12 +32,15 @@ EXPECTED = {
     "goals": {"STUDENT"},
     "qr": ALL,
     "messages": ALL,
+    "assignments": STAFF,
 }
 PUBLIC_BPS = {"auth", "static"}
 OVERRIDES = {
     "/announcements/new": STAFF,
     "/schedule/new": STAFF,
     "/messages/groups/new": STAFF,
+    "/students/import": {"HOD"},
+    "/assignments/mine": {"STUDENT"},
 }
 RISKY = ("logout", "delete", "close", "reset", "archive", "remove", "open", "start")
 

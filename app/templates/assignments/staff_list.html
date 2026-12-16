@@ -17,7 +17,7 @@
         <td>{{ item.teaching_assignment.lecturer.name }}</td>
         <td>{{ item.due_date.strftime('%d %b %Y') if item.due_date else 'No deadline' }}</td>
         <td>{{ item.submissions|length }}</td>
-        <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('assignments.detail', assignment_id=item.id) }}">View</a></td>
+        <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('assignments.detail', assignment_id=item.id) }}">View</a> <a class="btn btn-sm btn-outline-dark" href="{{ url_for('assignments.edit', assignment_id=item.id) }}">Edit</a></td>
       </tr>
     {% else %}<tr><td colspan="7" class="text-center text-muted py-4">No student assignments published yet.</td></tr>{% endfor %}
     </tbody>

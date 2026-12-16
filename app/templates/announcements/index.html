@@ -8,7 +8,7 @@
 {% for a in items %}<div class="mb-4"><div><b>{{ a.title }}</b>{% if a.id in fresh %}<span class="pill pill-warn">New</span>{% endif %}</div>
 <div class="text-muted small">{{ a.author.name }} | {{ a.created_at.strftime('%d %b %Y') }} | {% if a.audience == 'CLASS' %}{{ a.class_group.label }}{% else %}{{ {'ALL': 'Everyone', 'STUDENTS': 'All students', 'STAFF': 'All staff'}[a.audience] }}{% endif %}</div>
 <p class="mt-2 mb-1" style="white-space: pre-line;">{{ a.body }}</p>
-{% if current_user.role == 'HOD' or a.created_by == current_user.id %}<a class="btn btn-outline-dark btn-sm" href="{{ url_for('announcements.viewers', announcement_id=a.id) }}">Who viewed</a>{% endif %}
+{% if current_user.role == 'HOD' or a.created_by == current_user.id %}<a class="btn btn-outline-dark btn-sm" href="{{ url_for('announcements.viewers', announcement_id=a.id) }}">Who viewed</a> <a class="btn btn-outline-primary btn-sm" href="{{ url_for('announcements.edit', announcement_id=a.id) }}">Edit</a>{% endif %}
 {% if archived_view %}<form method="post" action="{{ url_for('announcements.restore_for_me', announcement_id=a.id) }}" class="d-inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-outline-primary btn-sm">Restore to my feed</button></form>
 {% else %}<form method="post" action="{{ url_for('announcements.hide_for_me', announcement_id=a.id) }}" class="d-inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-outline-secondary btn-sm">Hide for me</button></form>{% endif %}
 </div>{% else %}<p class="text-muted">{{ 'No archived announcements.' if archived_view else 'No announcements yet.' }}</p>{% endfor %}
