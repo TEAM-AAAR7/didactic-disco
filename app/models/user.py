@@ -23,6 +23,8 @@ class User(UserMixin, db.Model):
     failed_attempts = db.Column(db.Integer, default=0, nullable=False)
     locked_until = db.Column(db.DateTime)
     last_login_at = db.Column(db.DateTime)
+    theme = db.Column(db.String(10), nullable=False, default="light", server_default="light")
+    photo_filename = db.Column(db.String(120))
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)

@@ -1,0 +1,373 @@
+﻿
+===== FILE: app/services/authorization.py =====
+from functools import wraps
+
+from flask import abort
+from flask_login import current_user, login_required
+
+
+def roles_required(*roles):
+    def decorator(view):
+        @wraps(view)
+        def wrapped(*args, **kwargs):
+            if current_user.role not in roles:
+                abort(403)
+            return view(*args, **kwargs)
+        return login_required(wrapped)
+    return decorator
+
+===== FILE: app/platform/tenant.py =====
+
+from pathlib import Path
+
+from flask import abort, g, request, session
+from sqlalchemy import create_engine
+from sqlalchemy.engine import URL
+
+from config import INSTANCE_DIR
+from app.platform.registry import find_college
+
+_engines = {}
+
+
+def get_tenant_engine(college):
+    database_path = Path(college["database_path"]).resolve()
+    allowed_directory = (INSTANCE_DIR / "colleges").resolve()
+
+    if allowed_directory not in database_path.parents:
+        abort(403)
+
+    if not database_path.is_file():
+        abort(404)
+
+    key = str(database_path)
+
+    if key not in _engines:
+        _engines[key] = create_engine(
+            URL.create("sqlite", database=key),
+            connect_args={"check_same_thread": False}
+        )
+
+    return _engines[key]
+
+
+def resolve_tenant():
+    college_code = None
+
+    if request.endpoint == "auth.login" and request.method == "POST":
+        college_code = request.form.get("college_code", "").strip().upper()
+    else:
+        college_code = session.get("college_code")
+
+    if not college_code:
+        return
+
+    college = find_college(college_code)
+
+    if not college:
+        return
+
+    g.college = college
+    g.tenant_engine = get_tenant_engine(college)
+
+===== FILE: app/models/__init__.py =====
+from app.models.user import User
+from app.models.attendance import AttendanceSession, AttendanceRecord
+from app.models.assessment import Assessment, Mark
+from app.models.announcement import Announcement, AnnouncementRead, PersonalAnnouncementArchive
+from app.models.schedule import ScheduleEvent
+from app.models.study import StudyGoal, StudyTask
+from app.models.qr import QrWindow, QrToken
+from app.models.messaging import MessageGroup, GroupMember, Message, DirectConversationPreference
+from app.models.academic import (
+    Department, ClassGroup, Subject, Student, TeachingAssignment,
+)
+from app.models.registration import RegistrationRequest
+
+from app.models.student_assignment import StudentAssignment, AssignmentSubmission
+
+
+===== FILE: app/models/academic.py =====
+from datetime import datetime, timezone
+
+from app.extensions import db
+
+
+def utcnow():
+    return datetime.now(timezone.utc)
+
+
+class Department(db.Model):
+    __tablename__ = "departments"
+
+    id = db.Column(db.Integer, primary_key=True)
+    code = db.Column(db.String(10), unique=True, nullable=False)
+    name = db.Column(db.String(100), nullable=False)
+    is_active = db.Column(db.Boolean, nullable=False, default=True)
+
+    classes = db.relationship("ClassGroup", back_populates="department")
+    subjects = db.relationship("Subject", back_populates="department")
+
+
+class ClassGroup(db.Model):
+    __tablename__ = "class_groups"
+    __table_args__ = (
+        db.UniqueConstraint(
+            "department_id", "batch", "semester", "section", name="uq_class_group"
+        ),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    department_id = db.Column(
+        db.Integer, db.ForeignKey("departments.id"), nullable=False
+    )
+    batch = db.Column(db.String(9), nullable=False)
+    semester = db.Column(db.Integer, nullable=False)
+    section = db.Column(db.String(5), nullable=False, default="A")
+    class_teacher_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
+    is_active = db.Column(db.Boolean, nullable=False, default=True)
+
+    department = db.relationship("Department", back_populates="classes")
+    class_teacher = db.relationship("User", foreign_keys=[class_teacher_id])
+    students = db.relationship("Student", back_populates="class_group")
+
+    @property
+    def label(self):
+        return f"{self.department.code} Sem {self.semester} - {self.section} ({self.batch})"
+
+
+class Subject(db.Model):
+    __tablename__ = "subjects"
+
+    id = db.Column(db.Integer, primary_key=True)
+    department_id = db.Column(
+        db.Integer, db.ForeignKey("departments.id"), nullable=False
+    )
+    code = db.Column(db.String(15), unique=True, nullable=False)
+    name = db.Column(db.String(120), nullable=False)
+    semester = db.Column(db.Integer, nullable=False)
+    credits = db.Column(db.Integer, nullable=False, default=3)
+    is_active = db.Column(db.Boolean, nullable=False, default=True)
+
+    department = db.relationship("Department", back_populates="subjects")
+
+
+class Student(db.Model):
+    """Academic profile, 1:1 with a User whose role is STUDENT."""
+
+    __tablename__ = "students"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(
+        db.Integer, db.ForeignKey("users.id"), unique=True, nullable=False
+    )
+    register_no = db.Column(db.String(20), unique=True, nullable=False)
+    class_group_id = db.Column(
+        db.Integer, db.ForeignKey("class_groups.id"), nullable=False
+    )
+    phone = db.Column(db.String(15))
+    created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utcnow)
+
+    user = db.relationship("User", foreign_keys=[user_id])
+    class_group = db.relationship("ClassGroup", back_populates="students")
+
+
+class TeachingAssignment(db.Model):
+    __tablename__ = "teaching_assignments"
+    __table_args__ = (
+        db.UniqueConstraint(
+            "lecturer_id", "subject_id", "class_group_id", name="uq_teaching_assignment"
+        ),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    lecturer_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    subject_id = db.Column(db.Integer, db.ForeignKey("subjects.id"), nullable=False)
+    class_group_id = db.Column(
+        db.Integer, db.ForeignKey("class_groups.id"), nullable=False
+    )
+    is_active = db.Column(db.Boolean, nullable=False, default=True)
+
+    lecturer = db.relationship("User", foreign_keys=[lecturer_id])
+    subject = db.relationship("Subject")
+    class_group = db.relationship("ClassGroup")
+
+===== FILE: app/__init__.py =====
+
+from flask import Flask, request, redirect, session, url_for
+from flask_login import current_user
+
+from config import Config
+from app.extensions import db, migrate, login_manager, csrf
+from app.models.user import User
+
+from app.blueprints.auth.routes import auth_bp
+from app.blueprints.dashboard.routes import dashboard_bp
+from app.blueprints.admin.routes import admin_bp
+from app.blueprints.academic.routes import academic_bp
+from app.blueprints.students.routes import students_bp
+from app.blueprints.teaching.routes import teaching_bp
+from app.blueprints.attendance.routes import attendance_bp
+from app.blueprints.marks.routes import marks_bp
+from app.blueprints.portal.routes import portal_bp
+from app.blueprints.risk.routes import risk_bp
+from app.blueprints.announcements.routes import announcements_bp
+from app.blueprints.reports.routes import reports_bp
+from app.blueprints.schedule.routes import schedule_bp
+from app.blueprints.goals.routes import goals_bp
+from app.blueprints.qr.routes import qr_bp
+from app.blueprints.messages.routes import messages_bp
+from app.blueprints.registration.routes import registration_bp
+from app.blueprints.assignments.routes import assignments_bp
+from app.security import init_security
+
+
+def create_app(config_class=Config):
+    app = Flask(__name__)
+
+    app.config.from_object(config_class)
+
+    db.init_app(app)
+
+    @app.template_filter("first_name")
+    def first_name(full_name):
+        import re
+        words = [w for w in re.split(r"[.\s]+", full_name or "") if w]
+        real = [w for w in words if len(w) > 1]
+        return (real or words or [""])[0]
+
+    migrate.init_app(app, db)
+    login_manager.init_app(app)
+    csrf.init_app(app)
+
+    login_manager.login_view = "auth.login"
+
+    @login_manager.user_loader
+    def load_user(user_id):
+        return db.session.get(User, int(user_id))
+
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(dashboard_bp)
+    app.register_blueprint(admin_bp)
+    app.register_blueprint(academic_bp)
+    app.register_blueprint(students_bp)
+    app.register_blueprint(teaching_bp)
+    app.register_blueprint(risk_bp)
+    app.register_blueprint(announcements_bp)
+    app.register_blueprint(reports_bp)
+    app.register_blueprint(schedule_bp)
+    app.register_blueprint(goals_bp)
+    app.register_blueprint(qr_bp)
+    app.register_blueprint(messages_bp)
+    app.register_blueprint(registration_bp)
+    app.register_blueprint(assignments_bp)
+
+    init_security(app)
+
+    app.register_blueprint(marks_bp)
+    app.register_blueprint(attendance_bp)
+    app.register_blueprint(portal_bp)
+
+    @app.before_request
+    def force_password_change():
+        if current_user.is_authenticated and current_user.must_change_password:
+            allowed = ("auth.change_password", "auth.logout", "static")
+            if request.endpoint and request.endpoint not in allowed:
+                return redirect(url_for("auth.change_password"))
+
+    @app.context_processor
+    def inject_dashboard_helpers():
+        def hod_stats():
+            from app.models import (
+                ClassGroup,
+                Student,
+                Subject,
+                TeachingAssignment,
+            )
+
+            return {
+                "students": Student.query.count(),
+                "classes": ClassGroup.query.filter_by(is_active=True).count(),
+                "subjects": Subject.query.filter_by(is_active=True).count(),
+                "assignments": TeachingAssignment.query.filter_by(
+                    is_active=True
+                ).count(),
+            }
+
+        return {"hod_stats": hod_stats}
+
+    # Separate-college mode is unfinished, so it is switched off.
+    # A cookie from that mode must never match a user in the main database.
+    @app.before_request
+    def drop_college_session():
+        if session.get("college_code"):
+            session.clear()
+
+    return app
+
+===== FILE: config.py =====
+
+import os
+import secrets
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent
+
+# Load settings belonging to this particular installation.
+load_dotenv(BASE_DIR / ".env", override=False)
+
+INSTANCE_DIR = Path(
+    os.getenv("ARETE_INSTANCE_DIR", str(BASE_DIR / "instance"))
+).resolve()
+
+INSTANCE_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def get_secret_key():
+    configured_key = os.getenv("SECRET_KEY")
+
+    if configured_key:
+        return configured_key
+
+    # Keep the generated key persistent across restarts.
+    key_file = INSTANCE_DIR / "secret_key"
+
+    if key_file.exists():
+        return key_file.read_text(encoding="utf-8").strip()
+
+    new_key = secrets.token_hex(32)
+    key_file.write_text(new_key, encoding="utf-8")
+
+    return new_key
+
+
+class Config:
+    SECRET_KEY = get_secret_key()
+
+    SQLALCHEMY_DATABASE_URI = os.getenv(
+        "DATABASE_URL",
+        f"sqlite:///{(INSTANCE_DIR / 'app.db').as_posix()}"
+    )
+
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+
+
+===== FILE: app/extensions.py =====
+
+from flask_sqlalchemy import SQLAlchemy
+from flask_migrate import Migrate
+from flask_login import LoginManager
+from flask_wtf.csrf import CSRFProtect
+
+from app.platform.tenant_session import TenantSession
+
+db = SQLAlchemy(
+    session_options={"class_": TenantSession}
+)
+
+migrate = Migrate()
+login_manager = LoginManager()
+csrf = CSRFProtect()
+

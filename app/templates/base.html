@@ -5,10 +5,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}ARETE Stay.Ahead{% endblock %}</title>
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <script>window.ARETE_THEME = {{ (current_user.theme if current_user.is_authenticated else None)|tojson }};</script>
   <script>
     (function () {
-      var t = null;
-      try { t = localStorage.getItem("arete.theme"); } catch (e) { }
+      var t = window.ARETE_THEME;
+      if (!t) { try { t = localStorage.getItem("arete.theme"); } catch (e) { } }
       if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
       document.documentElement.setAttribute("data-theme", t);
       document.documentElement.setAttribute("data-bs-theme", t);
@@ -191,10 +193,13 @@
           </svg>Messages{% set mu = unread_messages() %}{% if mu %} <span class="pill pill-warn">{{ mu }}</span>{% endif %}</a>
         {% endif %}
         <div class="who">
-          <span class="avatar">{{ (current_user.name|first_name)[:1]|upper }}</span>
+          {% if current_user.photo_filename %}<span class="avatar"><img src="{{ url_for('auth.profile_photo') }}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></span>{% else %}<span class="avatar">{{ (current_user.name|first_name)[:1]|upper }}</span>{% endif %}
           <span class="who-text"><b>{{ current_user.name }}</b><small>{{ current_user.role.replace('_', ' ').title()
               }}</small></span>
         </div>
+        <a class="link {{ 'on' if bp == 'auth' and request.endpoint == 'auth.profile' }}" href="{{ url_for('auth.profile') }}"><svg class="ic">
+            <use href="#i-user" />
+          </svg>My profile</a>
         <a class="link" href="{{ url_for('auth.change_password') }}"><svg class="ic">
             <use href="#i-key" />
           </svg>Change password</a>{# CHANGE_PASSWORD #}

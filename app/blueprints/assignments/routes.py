@@ -18,7 +18,7 @@ from app.models import (
 from app.services.authorization import roles_required
 
 assignments_bp = Blueprint("assignments", __name__, url_prefix="/assignments")
-STAFF_ROLES = ("HOD", "LECTURER")
+STAFF_ROLES = ("HOD", "LECTURER", "CLASS_TEACHER")
 ALLOWED_EXTENSIONS = {"pdf", "doc", "docx", "txt", "rtf", "odt"}
 
 
@@ -28,7 +28,7 @@ def staff_teaching_options():
         joinedload(TeachingAssignment.subject),
         joinedload(TeachingAssignment.lecturer),
     )
-    if current_user.role == "LECTURER":
+    if current_user.role in ("LECTURER", "CLASS_TEACHER"):
         query = query.filter_by(lecturer_id=current_user.id)
     return query.order_by(
         TeachingAssignment.class_group_id, TeachingAssignment.subject_id
@@ -39,7 +39,7 @@ def staff_can_access(student_assignment):
     link = student_assignment.teaching_assignment
     if current_user.role == "HOD":
         return True
-    return current_user.role == "LECTURER" and link.lecturer_id == current_user.id
+    return current_user.role in ("LECTURER", "CLASS_TEACHER") and link.lecturer_id == current_user.id
 
 
 def student_for_current_user():
@@ -72,7 +72,7 @@ def index():
         joinedload(StudentAssignment.teaching_assignment).joinedload(TeachingAssignment.class_group),
         joinedload(StudentAssignment.teaching_assignment).joinedload(TeachingAssignment.lecturer),
     )
-    if current_user.role == "LECTURER":
+    if current_user.role in ("LECTURER", "CLASS_TEACHER"):
         query = query.join(TeachingAssignment).filter(
             TeachingAssignment.lecturer_id == current_user.id
         )
@@ -265,3 +265,46 @@ def download_submission(submission_id):
         as_attachment=True,
         download_name=submission.original_filename or "student-submission",
     )
+
+@assignments_bp.route("/submissions/<int:submission_id>/grade", methods=["POST"])
+@roles_required(*STAFF_ROLES)
+def grade_submission(submission_id):
+    submission = db.session.get(AssignmentSubmission, submission_id)
+    if submission is None or not staff_can_access(submission.assignment):
+        abort(404)
+
+    assignment = submission.assignment
+    marks_raw = request.form.get("marks_awarded", "").strip()
+    feedback = request.form.get("feedback", "").strip()
+    error = None
+    marks = None
+
+    if not marks_raw:
+        error = "Enter marks."
+    else:
+        try:
+            marks = int(marks_raw)
+        except ValueError:
+            error = "Marks must be a whole number."
+        else:
+            if marks < 0:
+                error = "Marks cannot be negative."
+            elif assignment.max_marks is not None and marks > assignment.max_marks:
+                error = f"Marks cannot exceed {assignment.max_marks}."
+            elif marks > 10000:
+                error = "Marks are too large."
+
+    if error is None and len(feedback) > 5000:
+        error = "Feedback must be 5,000 characters or fewer."
+
+    if error:
+        flash(error, "danger")
+    else:
+        submission.marks_awarded = marks
+        submission.feedback = feedback or None
+        submission.graded_by = current_user.id
+        submission.graded_at = datetime.now(timezone.utc)
+        db.session.commit()
+        flash("Grade saved.", "success")
+
+    return redirect(url_for("assignments.detail", assignment_id=assignment.id))

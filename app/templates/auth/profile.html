@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}My Profile | ARETE{% endblock %}
+{% block content %}
+<style>
+  .crop-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 1080; padding: 16px; }
+  .crop-panel { background: var(--bs-body-bg, #fff); color: var(--bs-body-color, #212529); border-radius: 14px; padding: 18px; max-width: 320px; width: 100%; }
+  .crop-stage { position: relative; width: 260px; height: 260px; margin: 0 auto 12px; overflow: hidden; border-radius: 12px; background: #000; cursor: grab; touch-action: none; }
+  .crop-stage:active { cursor: grabbing; }
+  .crop-stage img { position: absolute; top: 0; left: 0; user-select: none; pointer-events: none; will-change: left, top, width, height; }
+  .crop-grid { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(to right, rgba(255,255,255,.35) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,.35) 1px, transparent 1px); background-size: 33.33% 33.33%; }
+</style>
+
+<h1 class="auth-title">My profile</h1>
+<p class="auth-sub">Photo, email and theme. Academic records stay read-only.</p>
+
+<div class="card border-0 shadow-sm mb-4"><div class="card-body">
+  <h2 class="h6 text-uppercase text-secondary">Account (read-only)</h2>
+  <dl class="row mb-0">
+    <dt class="col-sm-3">Name</dt><dd class="col-sm-9">{{ current_user.name }}</dd>
+    <dt class="col-sm-3">Login ID</dt><dd class="col-sm-9">{{ current_user.login_id }}</dd>
+    <dt class="col-sm-3">Role</dt><dd class="col-sm-9">{{ current_user.role.replace('_', ' ').title() }}</dd>
+    {% if student %}
+    <dt class="col-sm-3">Register number</dt><dd class="col-sm-9">{{ student.register_no }}</dd>
+    <dt class="col-sm-3">Class</dt><dd class="col-sm-9">{{ student.class_group.label }}</dd>
+    {% endif %}
+  </dl>
+  <p class="small text-secondary mb-0 mt-3">Role, login ID, register number, class and academic records can only be changed by your HOD.</p>
+</div></div>
+
+<form method="post" enctype="multipart/form-data" class="auth-form" action="{{ url_for('auth.profile') }}" id="profile-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="mb-3">
+    <label for="email" class="form-label">Email</label>
+    <input class="form-control" id="email" name="email" type="email" maxlength="120" value="{{ current_user.email }}" required>
+  </div>
+
+  <div class="mb-3">
+    <label for="theme" class="form-label">Theme</label>
+    <select class="form-select" id="theme" name="theme">
+      <option value="light" {{ 'selected' if current_user.theme != 'dark' else '' }}>Light</option>
+      <option value="dark" {{ 'selected' if current_user.theme == 'dark' else '' }}>Dark</option>
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label for="photo" class="form-label">Profile photo</label>
+    {% if current_user.photo_filename %}
+    <div class="d-flex align-items-center gap-3 mb-2">
+      <span class="avatar"><img src="{{ url_for('auth.profile_photo') }}" alt="Profile photo" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></span>
+      <label class="form-check-label small"><input class="form-check-input me-1" type="checkbox" name="remove_photo" value="1"> Remove photo</label>
+    </div>
+    {% endif %}
+    <input class="form-control" type="file" id="photo" name="photo" accept="image/png,image/jpeg,image/webp">
+    <div class="form-text">PNG, JPG or WEBP, 1 MB or smaller. You can crop after choosing the file.</div>
+  </div>
+
+  <button class="btn btn-dark btn-lg w-100" type="submit">Save profile</button>
+</form>
+
+<div class="crop-overlay d-none" id="crop-overlay" role="dialog" aria-modal="true" aria-label="Crop photo">
+  <div class="crop-panel">
+    <h2 class="h6 mb-2">Crop your photo</h2>
+    <div class="crop-stage" id="crop-stage">
+      <img id="crop-image" alt="">
+      <div class="crop-grid"></div>
+    </div>
+    <label class="form-label small mb-1" for="crop-zoom">Zoom</label>
+    <input class="form-range" type="range" id="crop-zoom" min="1" max="3" step="0.01" value="1">
+    <div class="d-flex gap-2 justify-content-end mt-3">
+      <button type="button" class="btn btn-outline-secondary btn-sm" id="crop-cancel">Cancel</button>
+      <button type="button" class="btn btn-dark btn-sm" id="crop-apply">Use this crop</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var SIZE = 260, OUTPUT = 512;
+  var fileInput = document.getElementById("photo");
+  var overlay = document.getElementById("crop-overlay");
+  var stage = document.getElementById("crop-stage");
+  var imgEl = document.getElementById("crop-image");
+  var zoomEl = document.getElementById("crop-zoom");
+  var applyBtn = document.getElementById("crop-apply");
+  var cancelBtn = document.getElementById("crop-cancel");
+  var state = null;
+
+  function draw() {
+    if (!state) return;
+    imgEl.style.width = (state.baseW * state.zoom) + "px";
+    imgEl.style.height = (state.baseH * state.zoom) + "px";
+    imgEl.style.left = state.offsetX + "px";
+    imgEl.style.top = state.offsetY + "px";
+  }
+
+  function clampOffset() {
+    if (!state) return;
+    var w = state.baseW * state.zoom, h = state.baseH * state.zoom;
+    state.offsetX = Math.min(0, Math.max(SIZE - w, state.offsetX));
+    state.offsetY = Math.min(0, Math.max(SIZE - h, state.offsetY));
+    draw();
+  }
+
+  function openCrop(file) {
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      var cover = Math.max(SIZE / img.naturalWidth, SIZE / img.naturalHeight);
+      var bw = img.naturalWidth * cover, bh = img.naturalHeight * cover;
+      state = {
+        img: img, url: url, cover: cover, baseW: bw, baseH: bh,
+        zoom: 1, offsetX: (SIZE - bw) / 2, offsetY: (SIZE - bh) / 2
+      };
+      imgEl.src = url;
+      zoomEl.value = "1";
+      overlay.classList.remove("d-none");
+      draw();
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      alert("That file could not be read as an image.");
+    };
+    img.src = url;
+  }
+
+  function closeCrop(resetInput) {
+    if (state && state.url) URL.revokeObjectURL(state.url);
+    overlay.classList.add("d-none");
+    state = null;
+    if (resetInput) fileInput.value = "";
+  }
+
+  fileInput.addEventListener("change", function () {
+    var file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
+      alert("Choose a PNG, JPG or WEBP image.");
+      fileInput.value = ""; return;
+    }
+    if (file.size > 1024 * 1024) {
+      alert("Photo must be 1 MB or smaller.");
+      fileInput.value = ""; return;
+    }
+    openCrop(file);
+  });
+
+  var dragging = false, sx0 = 0, sy0 = 0, ox0 = 0, oy0 = 0;
+  stage.addEventListener("pointerdown", function (e) {
+    if (!state) return;
+    dragging = true; sx0 = e.clientX; sy0 = e.clientY;
+    ox0 = state.offsetX; oy0 = state.offsetY;
+    stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener("pointermove", function (e) {
+    if (!dragging || !state) return;
+    state.offsetX = ox0 + (e.clientX - sx0);
+    state.offsetY = oy0 + (e.clientY - sy0);
+    clampOffset();
+  });
+  stage.addEventListener("pointerup", function (e) {
+    dragging = false;
+    if (stage.hasPointerCapture && stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
+  });
+  stage.addEventListener("pointercancel", function () { dragging = false; });
+
+  zoomEl.addEventListener("input", function () {
+    if (!state) return;
+    var nz = parseFloat(zoomEl.value) || 1;
+    var cx = (SIZE / 2 - state.offsetX) / state.zoom;
+    var cy = (SIZE / 2 - state.offsetY) / state.zoom;
+    state.zoom = nz;
+    state.offsetX = SIZE / 2 - cx * nz;
+    state.offsetY = SIZE / 2 - cy * nz;
+    clampOffset();
+  });
+
+  cancelBtn.addEventListener("click", function () { closeCrop(true); });
+
+  applyBtn.addEventListener("click", function () {
+    if (!state) return;
+    var canvas = document.createElement("canvas");
+    canvas.width = OUTPUT; canvas.height = OUTPUT;
+    var ctx = canvas.getContext("2d");
+    var s = state.cover * state.zoom;
+    var sx = (0 - state.offsetX) / s;
+    var sy = (0 - state.offsetY) / s;
+    var sw = SIZE / s;
+    var sh = SIZE / s;
+    ctx.drawImage(state.img, sx, sy, sw, sh, 0, 0, OUTPUT, OUTPUT);
+    canvas.toBlob(function (blob) {
+      if (!blob) { alert("Could not prepare the cropped photo."); return; }
+      var dt = new DataTransfer();
+      dt.items.add(new File([blob], "profile.jpg", { type: "image/jpeg" }));
+      fileInput.files = dt.files;
+      closeCrop(false);
+    }, "image/jpeg", 0.9);
+  });
+})();
+</script>
+{% endblock %}

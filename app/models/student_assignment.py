@@ -48,6 +48,11 @@ class AssignmentSubmission(db.Model):
     original_filename = db.Column(db.String(255), nullable=True)
     stored_filename = db.Column(db.String(80), nullable=True, unique=True)
     submitted_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utcnow)
+    marks_awarded = db.Column(db.Integer, nullable=True)
+    feedback = db.Column(db.Text, nullable=True)
+    graded_by = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
+    graded_at = db.Column(db.DateTime(timezone=True), nullable=True)
 
     assignment = db.relationship("StudentAssignment", back_populates="submissions")
     student = db.relationship("Student")
+    grader = db.relationship("User", foreign_keys=[graded_by])

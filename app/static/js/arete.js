@@ -9,11 +9,22 @@
   }
   applyTheme(root.getAttribute("data-theme") || "light");
 
+  function saveTheme(t) {
+    try { localStorage.setItem("arete.theme", t); } catch (e) {}
+    var meta = document.querySelector('meta[name="csrf-token"]');
+    if (!meta) return;
+    fetch("/auth/theme", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": meta.content },
+      body: JSON.stringify({ theme: t })
+    }).catch(function () {});
+  }
+
   document.querySelectorAll("[data-theme-toggle]").forEach(function (b) {
     b.addEventListener("click", function () {
       var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      try { localStorage.setItem("arete.theme", next); } catch (e) {}
       applyTheme(next);
+      saveTheme(next);
     });
   });
 

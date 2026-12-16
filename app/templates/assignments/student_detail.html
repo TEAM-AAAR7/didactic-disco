@@ -9,6 +9,9 @@
   <div class="d-flex flex-wrap gap-3 small text-muted mb-4"><span>Due: {{ assignment.due_date.strftime('%d %b %Y') if assignment.due_date else 'No deadline' }}</span>{% if assignment.max_marks %}<span>Maximum marks: {{ assignment.max_marks }}</span>{% endif %}</div>
   <h2 class="h5">Instructions</h2><div class="mb-4" style="white-space: pre-wrap;">{{ assignment.instructions }}</div>
   {% if submission %}<div class="alert alert-success">Last submitted: {{ submission.submitted_at.strftime('%d %b %Y, %I:%M %p') }}{% if submission.original_filename %}<br>Attached file: {{ submission.original_filename }}{% endif %}</div>{% endif %}
+  {% if submission and submission.marks_awarded is not none %}
+    <div class="alert alert-info"><b>Marks: {{ submission.marks_awarded }}{% if assignment.max_marks %} / {{ assignment.max_marks }}{% endif %}</b>{% if submission.feedback %}<div class="mt-1">{{ submission.feedback }}</div>{% endif %}</div>
+  {% endif %}
   {% if assignment.due_date and assignment.due_date < today %}
     <div class="alert alert-warning mb-0">The deadline has passed. Contact your lecturer if you need an extension.</div>
   {% else %}
