@@ -1,0 +1,44 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-body p-5 text-center">
+                    <div class="display-3 text-success mb-3">✓</div>
+                    <h2 class="fw-bold">College Registered Successfully!</h2>
+                    <p class="text-muted mb-4">
+                        Your ARETE college workspace has been created.
+                    </p>
+
+                    <div class="bg-light rounded-3 p-4 text-start mb-4">
+                        <p><strong>College:</strong> {{ college_name }}</p>
+                        <p><strong>Principal:</strong> {{ principal_name }}</p>
+                        <p><strong>Login ID:</strong> {{ login_id }}</p>
+                        <hr>
+                        <label class="fw-bold">Your College Code</label>
+                        <div class="d-flex align-items-center gap-2">
+                            <h3 class="text-primary fw-bold mb-0">{{ college_code }}</h3>
+                            <button class="btn btn-outline-primary btn-sm"
+                                onclick="navigator.clipboard.writeText('{{ college_code }}')">
+                                Copy
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info text-start">
+                        Keep your college code safe. It is required when signing in.
+                    </div>
+
+                    <a href="{{ url_for('auth.login') }}"
+                       class="btn btn-primary btn-lg w-100">
+                        Go to Login
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

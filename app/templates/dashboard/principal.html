@@ -1,0 +1,622 @@
+
+{% extends "base.html" %}
+
+{% block title %}Principal Dashboard | ARETE{% endblock %}
+
+{% block content %}
+
+<style>
+/* ==========================================
+   ARETE PRINCIPAL DASHBOARD
+   Scoped styling: does not affect other pages
+========================================== */
+
+.principal-ui {
+    --p-accent: #b68b27;
+    --p-accent-soft: rgba(182,139,39,.12);
+    --p-surface: var(--card);
+    --p-border: var(--line);
+    --p-muted: var(--mute);
+    color: var(--ink);
+    width: 100%;
+}
+
+.principal-ui * { box-sizing: border-box; }
+
+.principal-ui .p-topbar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:16px;
+    margin-bottom:28px;
+}
+
+.principal-ui .p-eyebrow {
+    color:var(--p-accent);
+    font-size:.73rem;
+    font-weight:800;
+    letter-spacing:.16em;
+    margin-bottom:9px;
+}
+
+.principal-ui .p-heading {
+    font-size:clamp(1.8rem,3.5vw,2.7rem);
+    letter-spacing:-.055em;
+    font-weight:800;
+    line-height:1.1;
+    margin:0;
+}
+
+.principal-ui .p-subtitle {
+    color:var(--p-muted);
+    margin:10px 0 0;
+    font-size:.96rem;
+}
+
+.principal-ui .p-status {
+    display:inline-flex;
+    align-items:center;
+    gap:9px;
+    padding:10px 15px;
+    border:1px solid var(--p-border);
+    background:var(--p-surface);
+    border-radius:50px;
+    font-size:.8rem;
+    font-weight:700;
+}
+
+.principal-ui .p-status-dot {
+    height:8px;
+    width:8px;
+    border-radius:50%;
+    background:#27ae70;
+    box-shadow:0 0 0 4px rgba(39,174,112,.12);
+}
+
+/* College hero */
+
+.principal-ui .p-hero {
+    position:relative;
+    overflow:hidden;
+    isolation:isolate;
+    padding:clamp(23px,4vw,38px);
+    border-radius:25px;
+    color:white;
+    background:linear-gradient(120deg,#171a35 0%,#292e59 58%,#424777 100%);
+    margin-bottom:25px;
+    box-shadow:0 18px 45px -25px rgba(20,24,58,.5);
+}
+
+.principal-ui .p-hero:before {
+    content:"";
+    position:absolute;
+    z-index:-1;
+    width:300px;
+    height:300px;
+    right:-90px;
+    top:-155px;
+    border:1px solid rgba(255,255,255,.13);
+    border-radius:50%;
+    box-shadow:0 0 0 35px rgba(255,255,255,.035),
+               0 0 0 75px rgba(255,255,255,.025);
+}
+
+.principal-ui .p-hero-content {
+    position:relative;
+    z-index:1;
+}
+
+.principal-ui .p-hero-label {
+    font-size:.72rem;
+    font-weight:800;
+    color:#e5c36e;
+    letter-spacing:.16em;
+    margin-bottom:12px;
+}
+
+.principal-ui .p-college-name {
+    font-size:clamp(1.4rem,3vw,2.15rem);
+    font-weight:800;
+    letter-spacing:-.04em;
+    line-height:1.2;
+    margin:0 0 12px;
+    max-width:650px;
+    overflow-wrap:anywhere;
+}
+
+.principal-ui .p-college-meta {
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    color:#d2d5ed;
+    font-size:.86rem;
+}
+
+.principal-ui .p-code {
+    padding:7px 12px;
+    border-radius:8px;
+    background:rgba(255,255,255,.11);
+    color:#fff;
+    font-weight:700;
+    letter-spacing:.04em;
+}
+
+/* Metrics */
+
+.principal-ui .p-section-heading {
+    display:flex;
+    justify-content:space-between;
+    align-items:end;
+    flex-wrap:wrap;
+    gap:10px;
+    margin:32px 0 16px;
+}
+
+.principal-ui .p-section-heading h3 {
+    font-size:1.17rem;
+    font-weight:800;
+    letter-spacing:-.035em;
+    margin:0;
+}
+
+.principal-ui .p-section-heading p {
+    color:var(--p-muted);
+    font-size:.82rem;
+    margin:5px 0 0;
+}
+
+.principal-ui .p-metrics {
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:16px;
+}
+
+.principal-ui .p-metric {
+    position:relative;
+    min-width:0;
+    overflow:hidden;
+    padding:22px;
+    background:var(--p-surface);
+    border:1px solid var(--p-border);
+    border-radius:19px;
+    box-shadow:var(--shadow);
+    transition:transform .25s ease,box-shadow .25s ease;
+}
+
+.principal-ui .p-metric:hover {
+    transform:translateY(-5px);
+    box-shadow:0 18px 35px -22px rgba(0,0,0,.3);
+}
+
+.principal-ui .p-metric-top {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    margin-bottom:19px;
+}
+
+.principal-ui .p-metric-icon {
+    width:43px;
+    height:43px;
+    display:grid;
+    place-items:center;
+    border-radius:13px;
+    background:var(--p-accent-soft);
+    color:var(--p-accent);
+    font-size:1.2rem;
+}
+
+.principal-ui .p-metric-tag {
+    font-size:.68rem;
+    color:var(--p-muted);
+    font-weight:700;
+}
+
+.principal-ui .p-metric-value {
+    display:block;
+    font-size:clamp(1.9rem,3vw,2.65rem);
+    line-height:1;
+    letter-spacing:-.06em;
+    font-weight:800;
+    font-variant-numeric:tabular-nums;
+    margin-bottom:9px;
+}
+
+.principal-ui .p-metric-label {
+    font-size:.86rem;
+    font-weight:700;
+    margin:0;
+}
+
+.principal-ui .p-metric-caption {
+    display:block;
+    margin-top:5px;
+    color:var(--p-muted);
+    font-size:.75rem;
+}
+
+/* Management panels */
+
+.principal-ui .p-panels {
+    display:grid;
+    grid-template-columns:1.2fr .8fr;
+    gap:17px;
+    margin-top:22px;
+}
+
+.principal-ui .p-panel {
+    min-width:0;
+    padding:24px;
+    background:var(--p-surface);
+    border:1px solid var(--p-border);
+    border-radius:20px;
+    box-shadow:var(--shadow);
+}
+
+.principal-ui .p-panel h3 {
+    font-size:1.03rem;
+    font-weight:800;
+    letter-spacing:-.025em;
+    margin:0 0 7px;
+}
+
+.principal-ui .p-panel-intro {
+    color:var(--p-muted);
+    font-size:.83rem;
+    margin:0 0 20px;
+    line-height:1.6;
+}
+
+.principal-ui .p-overview-row {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    padding:15px 0;
+    border-bottom:1px solid var(--p-border);
+}
+
+.principal-ui .p-overview-row:last-child {
+    border-bottom:0;
+    padding-bottom:0;
+}
+
+.principal-ui .p-overview-label {
+    display:flex;
+    align-items:center;
+    gap:11px;
+    min-width:0;
+    font-size:.86rem;
+    font-weight:600;
+}
+
+.principal-ui .p-overview-icon {
+    flex:none;
+    width:35px;
+    height:35px;
+    display:grid;
+    place-items:center;
+    border-radius:11px;
+    background:var(--p-accent-soft);
+}
+
+.principal-ui .p-overview-number {
+    font-size:1.05rem;
+    font-weight:800;
+    font-variant-numeric:tabular-nums;
+}
+
+.principal-ui .p-insight {
+    padding:17px;
+    border-radius:15px;
+    background:var(--p-accent-soft);
+    margin-top:15px;
+}
+
+.principal-ui .p-insight strong {
+    display:block;
+    font-size:.88rem;
+    margin-bottom:5px;
+}
+
+.principal-ui .p-insight p {
+    color:var(--p-muted);
+    font-size:.8rem;
+    line-height:1.6;
+    margin:0;
+}
+
+.principal-ui .p-footer {
+    text-align:center;
+    padding:24px 8px 5px;
+    color:var(--p-muted);
+    font-size:.75rem;
+}
+
+/* Responsive */
+
+@media(max-width:1100px) {
+    .principal-ui .p-metrics {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+}
+
+@media(max-width:650px) {
+    .principal-ui .p-topbar {
+        align-items:flex-start;
+    }
+
+    .principal-ui .p-status {
+        font-size:.72rem;
+    }
+
+    .principal-ui .p-metrics {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:10px;
+    }
+
+    .principal-ui .p-metric {
+        padding:16px;
+        border-radius:15px;
+    }
+
+    .principal-ui .p-metric-value {
+        font-size:2rem;
+    }
+
+    .principal-ui .p-metric-icon {
+        width:36px;
+        height:36px;
+    }
+
+    .principal-ui .p-panels {
+        grid-template-columns:1fr;
+    }
+
+    .principal-ui .p-panel {
+        padding:19px;
+    }
+}
+
+@media(max-width:360px) {
+    .principal-ui .p-metrics {
+        grid-template-columns:1fr;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    .principal-ui *,
+    .principal-ui *:before {
+        animation:none!important;
+        transition:none!important;
+        scroll-behavior:auto!important;
+    }
+}
+
+@media(prefers-reduced-motion:no-preference) {
+    .principal-ui .p-hero,
+    .principal-ui .p-metric,
+    .principal-ui .p-panel {
+        animation:p-enter .55s cubic-bezier(.2,.8,.2,1) both;
+    }
+
+    .principal-ui .p-metric:nth-child(2) {animation-delay:.07s}
+    .principal-ui .p-metric:nth-child(3) {animation-delay:.14s}
+    .principal-ui .p-metric:nth-child(4) {animation-delay:.21s}
+
+    @keyframes p-enter {
+        from {opacity:0;transform:translateY(15px)}
+        to {opacity:1;transform:translateY(0)}
+    }
+}
+</style>
+
+<div class="principal-ui">
+
+    <!-- Header -->
+    <header class="p-topbar">
+        <div>
+            <p class="p-eyebrow">ARETE / INSTITUTIONAL WORKSPACE</p>
+            <h1 class="p-heading">Good day, {{ current_user.name }}.</h1>
+            <p class="p-subtitle">
+                Your institution at a glance. Here's your academic overview.
+            </p>
+        </div>
+
+        <div class="p-status">
+            <span class="p-status-dot"></span>
+            Principal account
+        </div>
+    </header>
+
+    <!-- Institution identity -->
+    <section class="p-hero">
+        <div class="p-hero-content">
+            <p class="p-hero-label">YOUR INSTITUTION</p>
+
+            <h2 class="p-college-name">
+                {{ college.get('college_name', 'Your College') }}
+            </h2>
+
+            <div class="p-college-meta">
+                <span>Institution code</span>
+                <span class="p-code">
+                    {{ college.get('college_code', 'Not available') }}
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Metrics -->
+    <section>
+        <div class="p-section-heading">
+            <div>
+                <h3>Institutional snapshot</h3>
+                <p>Your college's registered academic records.</p>
+            </div>
+        </div>
+
+        <div class="p-metrics">
+
+            <article class="p-metric">
+                <div class="p-metric-top">
+                    <span class="p-metric-icon">♙</span>
+                    <span class="p-metric-tag">STUDENTS</span>
+                </div>
+                <strong class="p-metric-value" data-count="{{ total_students }}">
+                    {{ total_students }}
+                </strong>
+                <p class="p-metric-label">Total students</p>
+                <span class="p-metric-caption">Registered student records</span>
+            </article>
+
+            <article class="p-metric">
+                <div class="p-metric-top">
+                    <span class="p-metric-icon">♧</span>
+                    <span class="p-metric-tag">STAFF</span>
+                </div>
+                <strong class="p-metric-value" data-count="{{ total_staff }}">
+                    {{ total_staff }}
+                </strong>
+                <p class="p-metric-label">Active staff</p>
+                <span class="p-metric-caption">Institutional staff accounts</span>
+            </article>
+
+            <article class="p-metric">
+                <div class="p-metric-top">
+                    <span class="p-metric-icon">⌂</span>
+                    <span class="p-metric-tag">LEADERSHIP</span>
+                </div>
+                <strong class="p-metric-value" data-count="{{ total_hods }}">
+                    {{ total_hods }}
+                </strong>
+                <p class="p-metric-label">HOD accounts</p>
+                <span class="p-metric-caption">Department leadership</span>
+            </article>
+
+            <article class="p-metric">
+                <div class="p-metric-top">
+                    <span class="p-metric-icon">▤</span>
+                    <span class="p-metric-tag">ACADEMICS</span>
+                </div>
+                <strong class="p-metric-value" data-count="{{ total_assessments }}">
+                    {{ total_assessments }}
+                </strong>
+                <p class="p-metric-label">Assessments</p>
+                <span class="p-metric-caption">Recorded assessments</span>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- Institutional management -->
+    <section>
+        <div class="p-section-heading">
+            <div>
+                <h3>Institutional overview</h3>
+                <p>A consolidated view of your academic organisation.</p>
+            </div>
+        </div>
+
+        <div class="p-panels">
+
+            <article class="p-panel">
+                <h3>People and departments</h3>
+                <p class="p-panel-intro">
+                    An overview of the people responsible for your institution's academic operations.
+                </p>
+
+                <div class="p-overview-row">
+                    <span class="p-overview-label">
+                        <span class="p-overview-icon">♙</span>
+                        Registered students
+                    </span>
+                    <strong class="p-overview-number">{{ total_students }}</strong>
+                </div>
+
+                <div class="p-overview-row">
+                    <span class="p-overview-label">
+                        <span class="p-overview-icon">♧</span>
+                        Active HODs
+                    </span>
+                    <strong class="p-overview-number">{{ total_hods }}</strong>
+                </div>
+
+                <div class="p-overview-row">
+                    <span class="p-overview-label">
+                        <span class="p-overview-icon">✧</span>
+                        Teachers and lecturers
+                    </span>
+                    <strong class="p-overview-number">{{ total_teachers }}</strong>
+                </div>
+            </article>
+
+            <article class="p-panel">
+                <h3>Academic activity</h3>
+                <p class="p-panel-intro">
+                    A summary of the academic records available in your college database.
+                </p>
+
+                <div class="p-overview-row">
+                    <span class="p-overview-label">
+                        <span class="p-overview-icon">▤</span>
+                        Assessments
+                    </span>
+                    <strong class="p-overview-number">{{ total_assessments }}</strong>
+                </div>
+
+                <div class="p-insight">
+                    <strong>Institutional responsibility</strong>
+                    <p>
+                        Your Principal workspace provides an institution-level overview.
+                        Department-level academic operations remain with HODs and teaching staff.
+                    </p>
+                </div>
+            </article>
+
+        </div>
+    </section>
+
+    <footer class="p-footer">
+        ARETE STAY.AHEAD · Institutional Performance Workspace
+    </footer>
+
+</div>
+
+<script>
+(function () {
+    const counters = document.querySelectorAll(
+        ".principal-ui .p-metric-value[data-count]"
+    );
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    counters.forEach(function (counter) {
+        const target = Number(counter.dataset.count);
+        if (!Number.isFinite(target) || target < 0) return;
+
+        const duration = 850;
+        const start = performance.now();
+
+        function animate(now) {
+            const progress = Math.min((now - start) / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            counter.textContent = Math.round(target * eased).toLocaleString();
+
+            if (progress < 1) {
+                requestAnimationFrame(animate);
+            } else {
+                counter.textContent = target.toLocaleString();
+            }
+        }
+
+        counter.textContent = "0";
+        requestAnimationFrame(animate);
+    });
+})();
+</script>
+
+{% endblock %}

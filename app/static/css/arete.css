@@ -243,3 +243,172 @@ body{font-family:Inter,-apple-system,'Segoe UI',sans-serif}
   ::view-transition-new(root){animation:.4s var(--ease) both rise}
   @keyframes out{to{opacity:0;filter:blur(8px)}}
 }
+
+
+/* =========================================
+   ARETE LOGIN PAGE — CLEAN RESPONSIVE LAYOUT
+   ========================================= */
+
+.auth-page {
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 12px 0;
+    font-family: Inter, sans-serif;
+}
+
+.auth-heading {
+    margin-bottom: 30px;
+}
+
+.auth-eyebrow {
+    display: inline-block;
+    margin-bottom: 14px;
+    color: var(--mute);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.auth-heading .auth-title {
+    margin: 0 0 10px;
+    font-size: clamp(30px, 5vw, 40px);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -1.5px;
+}
+
+.auth-heading .auth-sub {
+    margin: 0;
+    color: var(--mute);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 19px;
+    width: 100%;
+}
+
+.auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+}
+
+.auth-field label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.auth-field .form-control {
+    width: 100%;
+    min-height: 49px;
+    padding: 12px 15px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: var(--card);
+    color: var(--ink);
+    font-family: Inter, sans-serif;
+    font-size: 14px;
+    box-shadow: none;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.auth-field .form-control:focus {
+    border-color: #6478e8;
+    box-shadow: 0 0 0 3px rgba(100, 120, 232, .14);
+    outline: none;
+}
+
+.auth-field .form-control::placeholder {
+    color: var(--mute);
+    opacity: .7;
+}
+
+.auth-submit {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 51px;
+    margin-top: 5px;
+    padding: 0 19px;
+    border: 0;
+    border-radius: 11px;
+    background: #263b72;
+    color: #fff;
+    font-family: Inter, sans-serif;
+    font-size: 14px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
+}
+
+.auth-submit:hover {
+    background: #344f96;
+    transform: translateY(-2px);
+    box-shadow: 0 9px 22px rgba(38, 59, 114, .2);
+}
+
+.auth-submit:active {
+    transform: translateY(0);
+}
+
+.auth-footer {
+    margin-top: 28px;
+    padding-top: 19px;
+    border-top: 1px solid var(--line);
+    text-align: center;
+}
+
+.auth-footer p {
+    margin: 0 0 5px;
+    color: var(--mute);
+    font-size: 12px;
+}
+
+.auth-footer a {
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.auth-footer a:hover {
+    text-decoration: underline;
+}
+
+.auth-messages {
+    margin-bottom: 18px;
+}
+
+@media (max-width: 600px) {
+    .auth-page {
+        max-width: 100%;
+        padding: 4px 0;
+    }
+
+    .auth-heading {
+        margin-bottom: 24px;
+    }
+
+    .auth-heading .auth-title {
+        font-size: 32px;
+    }
+
+    .auth-form {
+        gap: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-submit,
+    .auth-field .form-control {
+        transition: none;
+    }
+}

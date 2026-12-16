@@ -7,6 +7,7 @@ from app.extensions import db
 from app.models import (
     Announcement,
     AnnouncementRead,
+    PersonalAnnouncementArchive,
     ClassGroup,
     Student,
     TeachingAssignment,
@@ -14,8 +15,14 @@ from app.models import (
 from app.models.user import User
 
 
-def visible_announcements(user):
-    query = Announcement.query.filter_by(is_active=True)
+def visible_announcements(user, archived=False):
+    archived_ids = db.session.query(PersonalAnnouncementArchive.announcement_id).filter_by(user_id=user.id)
+    query = Announcement.query.filter(Announcement.is_active.is_(True))
+    if archived:
+        query = query.filter(Announcement.id.in_(archived_ids))
+    else:
+        query = query.filter(~Announcement.id.in_(archived_ids))
+
     if user.role == "STUDENT":
         student = Student.query.filter_by(user_id=user.id).first()
         class_id = student.class_group_id if student else -1

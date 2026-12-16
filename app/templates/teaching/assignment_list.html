@@ -17,6 +17,7 @@
       <td>{{ a.lecturer.name }}</td>
       <td>{{ "Active" if a.is_active else "Inactive" }}</td>
       <td class="text-end">
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('teaching.edit_assignment', assignment_id=a.id) }}">Edit lecturer</a>
         <form method="post" action="{{ url_for('teaching.toggle_assignment', assignment_id=a.id) }}" class="d-inline">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button class="btn btn-sm btn-outline-dark">{{ "Deactivate" if a.is_active else "Activate" }}</button>

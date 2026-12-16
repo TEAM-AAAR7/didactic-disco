@@ -1,24 +1,9 @@
 {% extends "base.html" %}
+{% block title %}Classes | ARETE{% endblock %}
 {% block content %}
-<h1 class="h3 mb-4">Classes</h1>
-
-<a class="btn btn-dark mb-3" href="{{ url_for('academic.new_class') }}">New class</a>
-
-<table class="table align-middle">
-  <thead>
-    <tr><th>Class</th><th>Class teacher</th><th>Students</th><th>Status</th></tr>
-  </thead>
-  <tbody>
-  {% for c in classes %}
-    <tr>
-      <td>{{ c.label }}</td>
-      <td>{{ c.class_teacher.name if c.class_teacher else "Not assigned" }}</td>
-      <td>{{ c.students|length }}</td>
-      <td>{{ "Active" if c.is_active else "Inactive" }}</td>
-    </tr>
-  {% else %}
-    <tr><td colspan="4" class="text-muted">No classes yet.</td></tr>
-  {% endfor %}
-  </tbody>
-</table>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4"><div><h1 class="h3 mb-1">Class management</h1><p class="text-secondary mb-0">Edit class details or archive inactive cohorts without deleting academic history.</p></div><a class="btn btn-dark" href="{{ url_for('academic.new_class') }}">+ New class</a></div>
+<div class="card border-0 shadow-sm"><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Class</th><th>Class teacher</th><th>Students</th><th>Status</th><th class="text-end">Actions</th></tr></thead><tbody>
+{% for c in classes %}<tr><td class="fw-semibold">{{ c.label }}</td><td>{{ c.class_teacher.name if c.class_teacher else "Not assigned" }}</td><td>{{ c.students|length }}</td><td><span class="badge {{ 'text-bg-success' if c.is_active else 'text-bg-secondary' }}">{{ 'Active' if c.is_active else 'Archived' }}</span></td><td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('academic.edit_class', class_id=c.id) }}">Edit</a> <form class="d-inline" method="post" action="{{ url_for('academic.toggle_class', class_id=c.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-secondary" type="submit">{{ 'Archive' if c.is_active else 'Reactivate' }}</button></form></td></tr>
+{% else %}<tr><td colspan="5" class="text-center text-secondary py-4">No classes created yet.</td></tr>{% endfor %}
+</tbody></table></div></div>
 {% endblock %}

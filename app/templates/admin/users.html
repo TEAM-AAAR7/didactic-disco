@@ -197,6 +197,7 @@
                         <th class="py-3">Email</th>
                         <th class="py-3">Role</th>
                         <th class="py-3">Status</th>
+                        <th class="py-3 text-end">Account actions</th>
                     </tr>
                 </thead>
                 <tbody id="directory-user-rows">
@@ -216,10 +217,22 @@
                                 <span class="directory-pill inactive">{{ u.status or 'Unknown' }}</span>
                             {% endif %}
                         </td>
+                        <td class="text-end text-nowrap">
+                            {% if u.id != current_user.id %}
+                            <form method="post" action="{{ url_for('admin.reset_user_password', user_id=u.id) }}" class="d-inline">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button class="btn btn-sm btn-outline-primary" type="submit" onclick="return confirm('Reset this user password?')">Reset password</button>
+                            </form>
+                            <form method="post" action="{{ url_for('admin.toggle_user', user_id=u.id) }}" class="d-inline">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button class="btn btn-sm btn-outline-secondary" type="submit">{{ 'Deactivate' if u.status == 'ACTIVE' else 'Activate' }}</button>
+                            </form>
+                            {% else %}<span class="small text-secondary">Current account</span>{% endif %}
+                        </td>
                     </tr>
                     {% else %}
                     <tr>
-                        <td colspan="5" class="directory-empty">No user accounts have been created yet.</td>
+                        <td colspan="6" class="directory-empty">No user accounts have been created yet.</td>
                     </tr>
                     {% endfor %}
                 </tbody>

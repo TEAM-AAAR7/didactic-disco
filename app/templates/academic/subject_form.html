@@ -1,40 +1,9 @@
 {% extends "base.html" %}
-{% block title %}New Subject | ARETE Stay.Ahead{% endblock %}
+{% block title %}{{ 'Edit subject' if subject else 'New subject' }} | ARETE{% endblock %}
 {% block content %}
-<h1 class="h3 mb-4">New subject</h1>
-
-<form method="post" class="row g-3" style="max-width: 640px;">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
-  <div class="col-12">
-    <label class="form-label">Department</label>
-    <select class="form-select" name="department_id" required>
-      {% for d in departments %}
-        <option value="{{ d.id }}">{{ d.name }}</option>
-      {% endfor %}
-    </select>
-  </div>
-
-  <div class="col-md-4">
-    <label class="form-label">Code</label>
-    <input class="form-control" name="code" placeholder="IT503" maxlength="15" required>
-  </div>
-  <div class="col-md-8">
-    <label class="form-label">Name</label>
-    <input class="form-control" name="name" maxlength="120" required>
-  </div>
-  <div class="col-md-6">
-    <label class="form-label">Semester</label>
-    <input class="form-control" type="number" name="semester" min="1" max="6" required>
-  </div>
-  <div class="col-md-6">
-    <label class="form-label">Credits</label>
-    <input class="form-control" type="number" name="credits" min="1" max="6" value="3" required>
-  </div>
-
-  <div class="col-12">
-    <button class="btn btn-dark">Create subject</button>
-    <a class="btn btn-outline-dark" href="{{ url_for('academic.subjects') }}">Cancel</a>
-  </div>
-</form>
+<h1 class="h3 mb-4">{{ 'Edit subject' if subject else 'Create subject' }}</h1>
+<form method="post" class="card border-0 shadow-sm p-3 p-md-4" style="max-width:720px"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="mb-3"><label class="form-label">Department</label><select class="form-select" name="department_id" required>{% for d in departments %}<option value="{{ d.id }}" {% if subject and subject.department_id == d.id %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></div>
+<div class="row g-3"><div class="col-md-4"><label class="form-label">Code</label><input class="form-control" name="code" maxlength="15" value="{{ subject.code if subject else '' }}" required></div><div class="col-md-8"><label class="form-label">Name</label><input class="form-control" name="name" maxlength="120" value="{{ subject.name if subject else '' }}" required></div><div class="col-md-6"><label class="form-label">Semester</label><input class="form-control" type="number" name="semester" min="1" max="6" value="{{ subject.semester if subject else '' }}" required></div><div class="col-md-6"><label class="form-label">Credits</label><input class="form-control" type="number" name="credits" min="1" max="6" value="{{ subject.credits if subject else 3 }}" required></div></div>
+<div class="mt-4"><button class="btn btn-dark">{{ 'Save changes' if subject else 'Create subject' }}</button> <a class="btn btn-outline-secondary" href="{{ url_for('academic.subjects') }}">Cancel</a></div></form>
 {% endblock %}

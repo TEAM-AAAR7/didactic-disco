@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Edit Teaching Assignment | ARETE Stay.Ahead{% endblock %}
+{% block content %}
+<div class="container-fluid py-3" style="max-width:760px">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+    <div>
+      <p class="text-uppercase small fw-semibold text-muted mb-1">HOD workspace</p>
+      <h1 class="h3 mb-1">Edit teaching assignment</h1>
+      <p class="text-muted mb-0">Change the assigned lecturer without moving the class or subject, preserving linked academic history.</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="{{ url_for('teaching.assignment_list') }}">Back to assignments</a>
+  </div>
+
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <div class="small text-muted">Class</div>
+          <div class="fw-semibold">{{ assignment.class_group.label }}</div>
+        </div>
+        <div class="col-md-6">
+          <div class="small text-muted">Subject</div>
+          <div class="fw-semibold">{{ assignment.subject.code }} — {{ assignment.subject.name }}</div>
+        </div>
+      </div>
+      <form method="post" class="vstack gap-3">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div>
+          <label class="form-label fw-semibold" for="lecturer_id">Assigned lecturer</label>
+          <select class="form-select" id="lecturer_id" name="lecturer_id" required>
+            {% for person in staff %}
+              <option value="{{ person.id }}" {% if person.id == assignment.lecturer_id %}selected{% endif %}>
+                {{ person.name }} ({{ person.role.replace('_', ' ').title() }})
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="alert alert-info mb-0" role="note">
+          Assessments, marks and attendance remain linked to this teaching assignment. Only the lecturer changes.
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-primary" type="submit">Save lecturer</button>
+          <a class="btn btn-outline-secondary" href="{{ url_for('teaching.assignment_list') }}">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

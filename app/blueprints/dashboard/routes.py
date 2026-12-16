@@ -1,14 +1,17 @@
+
 from datetime import date, timedelta
 
-from flask import Blueprint, abort, render_template
+from flask import Blueprint, abort, render_template, g
 from flask_login import current_user, login_required
 
-from app.models import Assessment, AttendanceSession, Student, TeachingAssignment
+from app.extensions import db
+from app.models import Assessment, AttendanceSession, Student, TeachingAssignment, User
 from app.services import announcement_service, attendance_service, calculations
 
 dashboard_bp = Blueprint("dashboard", __name__)
 
 ROLE_TEMPLATES = {
+    "PRINCIPAL": "dashboard/principal.html",
     "HOD": "dashboard/hod.html",
     "CLASS_TEACHER": "dashboard/teacher.html",
     "LECTURER": "dashboard/lecturer.html",
@@ -19,13 +22,15 @@ ROLE_TEMPLATES = {
 def announcement_context():
     items = announcement_service.visible_announcements(current_user).limit(3).all()
     fresh = announcement_service.unread_ids(current_user) & {a.id for a in items}
-    announcement_service.mark_read(current_user, fresh)   # showing it here counts as viewed
+    announcement_service.mark_read(current_user, fresh)
     return {"ann_items": items, "ann_fresh": fresh}
 
 
 def teaching_context():
     assignments = (
-        TeachingAssignment.query.filter_by(lecturer_id=current_user.id, is_active=True)
+        TeachingAssignment.query.filter_by(
+            lecturer_id=current_user.id, is_active=True
+        )
         .order_by(TeachingAssignment.class_group_id, TeachingAssignment.subject_id)
         .all()
     )
@@ -39,6 +44,7 @@ def teaching_context():
             AttendanceSession.assignment_id.in_(ids),
             AttendanceSession.session_date >= date.today() - timedelta(days=7),
         ).count()
+
     return {
         "assignments": assignments,
         "t_stats": {
@@ -67,7 +73,10 @@ def student_context():
         standing = ("OK", "On track")
 
     weakest = None
-    subjects = [r for r in attendance_service.subject_attendance(student) if r["pct"] is not None]
+    subjects = [
+        r for r in attendance_service.subject_attendance(student)
+        if r["pct"] is not None
+    ]
     if subjects:
         weakest = min(subjects, key=lambda r: r["pct"])
 
@@ -81,16 +90,40 @@ def student_context():
     }
 
 
+def principal_context():
+    return {
+        "college": getattr(g, "college", {}),
+        "total_students": Student.query.count(),
+        "total_staff": User.query.filter(
+            User.role.in_(["HOD", "CLASS_TEACHER", "LECTURER"]),
+            User.status == "ACTIVE"
+        ).count(),
+        "total_hods": User.query.filter_by(role="HOD", status="ACTIVE").count(),
+        "total_teachers": User.query.filter(
+            User.role.in_(["CLASS_TEACHER", "LECTURER"]),
+            User.status == "ACTIVE"
+        ).count(),
+        "total_assessments": Assessment.query.filter_by(is_active=True).count(),
+    }
+
+
 @dashboard_bp.route("/")
 @login_required
 def home():
     template = ROLE_TEMPLATES.get(current_user.role)
     if template is None:
         abort(403)
+
     context = {}
-    if current_user.role in ("LECTURER", "CLASS_TEACHER"):
+
+    if current_user.role == "PRINCIPAL":
+        context = principal_context()
+    elif current_user.role in ("LECTURER", "CLASS_TEACHER"):
         context = teaching_context()
     elif current_user.role == "STUDENT":
         context = student_context()
-    context.update(announcement_context())
+
+    if current_user.role != "PRINCIPAL":
+        context.update(announcement_context())
+
     return render_template(template, **context)

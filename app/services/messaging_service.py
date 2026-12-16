@@ -5,7 +5,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.extensions import db
 from app.models import ClassGroup, Student, TeachingAssignment
-from app.models.messaging import GroupMember, Message, MessageGroup, utcnow
+from app.models.messaging import GroupMember, Message, MessageGroup, DirectConversationPreference, utcnow
 from app.models.user import User
 
 STAFF = {"HOD", "CLASS_TEACHER", "LECTURER"}
@@ -251,40 +251,49 @@ def send_group(sender, group, body):
 # ---------- reading ----------
 
 def unread_count(user):
-    return Message.query.filter(
-        Message.recipient_id == user.id, Message.read_at.is_(None)
-    ).count()
+    query = Message.query.filter(Message.recipient_id == user.id, Message.read_at.is_(None))
+    prefs = DirectConversationPreference.query.filter_by(user_id=user.id).all()
+    for pref in prefs:
+        if pref.cleared_at is not None:
+            query = query.filter(~and_(Message.sender_id == pref.other_user_id, Message.created_at <= pref.cleared_at))
+    return query.count()
 
 
-def conversations(user):
+def _conversation_preference(user, other_id):
+    return DirectConversationPreference.query.filter_by(user_id=user.id, other_user_id=other_id).first()
+
+
+def conversations(user, archived=False):
     msgs = (
         Message.query.filter(
             Message.group_id.is_(None),
             or_(Message.sender_id == user.id, Message.recipient_id == user.id),
         )
         .order_by(Message.created_at.desc())
-        .limit(500)
+        .limit(1000)
         .all()
     )
     seen = {}
     for m in msgs:
         other_id = m.recipient_id if m.sender_id == user.id else m.sender_id
-        entry = seen.setdefault(other_id, {"last": m, "unread": 0})
+        pref = _conversation_preference(user, other_id)
+        if pref and pref.cleared_at and m.created_at <= pref.cleared_at:
+            continue
+        entry = seen.setdefault(other_id, {"last": m, "unread": 0, "pref": pref})
         if m.recipient_id == user.id and m.read_at is None:
             entry["unread"] += 1
     if not seen:
         return []
     users = {u.id: u for u in User.query.filter(User.id.in_(list(seen))).all()}
-    return [
-        {
-            "user": users[i],
-            "last": e["last"],
-            "unread": e["unread"],
-            "when": ist_text(e["last"].created_at),
-        }
-        for i, e in seen.items()
-        if i in users
-    ]
+    rows = []
+    for i, e in seen.items():
+        pref = e["pref"]
+        is_archived = bool(pref and pref.archived_at and e["last"].created_at <= pref.archived_at)
+        if is_archived != archived or i not in users:
+            continue
+        rows.append({"user": users[i], "last": e["last"], "unread": e["unread"],
+                     "when": ist_text(e["last"].created_at), "archived": is_archived})
+    return rows
 
 
 def has_history(user, other):
@@ -300,15 +309,42 @@ def has_history(user, other):
     )
 
 
+def set_conversation_archived(user, other, archived=True):
+    pref = _conversation_preference(user, other.id)
+    if pref is None:
+        pref = DirectConversationPreference(user_id=user.id, other_user_id=other.id)
+        db.session.add(pref)
+    pref.archived_at = utcnow() if archived else None
+    pref.updated_at = utcnow()
+    db.session.commit()
+    return pref
+
+
+def clear_conversation_for_user(user, other):
+    pref = _conversation_preference(user, other.id)
+    if pref is None:
+        pref = DirectConversationPreference(user_id=user.id, other_user_id=other.id)
+        db.session.add(pref)
+    pref.cleared_at = utcnow()
+    pref.archived_at = None
+    pref.updated_at = utcnow()
+    db.session.commit()
+    return pref
+
+
 def thread(user, other, limit=100):
+    query = Message.query.filter(
+        Message.group_id.is_(None),
+        or_(
+            and_(Message.sender_id == user.id, Message.recipient_id == other.id),
+            and_(Message.sender_id == other.id, Message.recipient_id == user.id),
+        ),
+    )
+    pref = _conversation_preference(user, other.id)
+    if pref is not None and pref.cleared_at is not None:
+        query = query.filter(Message.created_at > pref.cleared_at)
     rows = (
-        Message.query.filter(
-            Message.group_id.is_(None),
-            or_(
-                and_(Message.sender_id == user.id, Message.recipient_id == other.id),
-                and_(Message.sender_id == other.id, Message.recipient_id == user.id),
-            ),
-        )
+        query
         .order_by(Message.created_at.desc())
         .limit(limit)
         .all()

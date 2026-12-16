@@ -117,6 +117,34 @@ def new_assignment():
     )
 
 
+@teaching_bp.route("/<int:assignment_id>/edit", methods=["GET", "POST"])
+@roles_required("HOD")
+def edit_assignment(assignment_id):
+    assignment = db.session.get(TeachingAssignment, assignment_id)
+    if assignment is None:
+        abort(404)
+
+    staff, _subjects, _classes = form_choices()
+    if request.method == "POST":
+        lecturer_id = request.form.get("lecturer_id", type=int)
+        lecturer = next((person for person in staff if person.id == lecturer_id), None)
+        if lecturer is None:
+            flash("Choose an active lecturer or class teacher.", "danger")
+        else:
+            assignment.lecturer_id = lecturer.id
+            try:
+                db.session.commit()
+                flash("Teaching assignment updated. Existing assessments, marks and attendance were preserved.", "success")
+                return redirect(url_for("teaching.assignment_list"))
+            except IntegrityError:
+                db.session.rollback()
+                flash("This lecturer already has the same class and subject assignment.", "danger")
+
+    return render_template(
+        "teaching/assignment_edit.html", assignment=assignment, staff=staff
+    )
+
+
 @teaching_bp.route("/<int:assignment_id>/toggle", methods=["POST"])
 @roles_required("HOD")
 def toggle_assignment(assignment_id):

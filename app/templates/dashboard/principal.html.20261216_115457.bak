@@ -1,0 +1,180 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+        <div>
+            <p class="text-primary fw-semibold mb-1">ARETE · INSTITUTIONAL OVERVIEW</p>
+            <h2 class="fw-bold mb-1">Principal Dashboard</h2>
+            <p class="text-muted mb-0">
+                Welcome, {{ current_user.name }}.
+                Manage your college at a glance.
+            </p>
+        </div>
+        <div class="badge bg-success fs-6 p-2">Principal Access</div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-1">
+                {{ college.get('college_name', 'Your College') }}
+            </h5>
+            <p class="text-muted mb-0">
+                College Code:
+                <strong>{{ college.get('college_code', 'Not available') }}</strong>
+            </p>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <p class="text-muted mb-2">Total Students</p>
+                    <h2 class="fw-bold">{{ total_students }}</h2>
+                    <span class="text-primary">Student population</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <p class="text-muted mb-2">Active Staff</p>
+                    <h2 class="fw-bold">{{ total_staff }}</h2>
+                    <span class="text-success">Teaching and HOD staff</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <p class="text-muted mb-2">Departments / HODs</p>
+                    <h2 class="fw-bold">{{ total_hods }}</h2>
+                    <span class="text-info">Active HOD accounts</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <p class="text-muted mb-2">Assessments</p>
+                    <h2 class="fw-bold">{{ total_assessments }}</h2>
+                    <span class="text-warning">Active assessments</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+            <h5 class="fw-bold">Institutional Management</h5>
+            <p class="text-muted">
+                Your Principal account provides a separate institutional overview.
+                Academic operations remain with the HOD and teaching staff.
+            </p>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="p-3 bg-light rounded-3">
+                        <h6 class="fw-bold">Staff Overview</h6>
+                        <p class="mb-0 text-muted">
+                            {{ total_hods }} HODs · {{ total_teachers }} Teachers and Lecturers
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-3 bg-light rounded-3">
+                        <h6 class="fw-bold">Student Overview</h6>
+                        <p class="mb-0 text-muted">
+                            {{ total_students }} registered student records
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Principal Dashboard</h2>
+            <p class="text-muted mb-0">Institution overview and management</p>
+        </div>
+        <span class="badge bg-primary px-3 py-2">PRINCIPAL</span>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <h4 class="fw-bold mb-1">Welcome, {{ current_user.name }}</h4>
+            <p class="text-muted mb-0">
+                {{ college.get('college_name', 'Your Institution') }}
+                · {{ college.get('college_code', '') }}
+            </p>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-2">Total Students</p>
+                    <h2 class="fw-bold">{{ total_students }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-2">Active Staff</p>
+                    <h2 class="fw-bold">{{ total_staff }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-2">HODs</p>
+                    <h2 class="fw-bold">{{ total_hods }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-2">Active Assessments</p>
+                    <h2 class="fw-bold">{{ total_assessments }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-3">Institution Management Overview</h5>
+            <div class="d-flex justify-content-between border-bottom py-3">
+                <span>Department Heads</span>
+                <strong>{{ total_hods }}</strong>
+            </div>
+            <div class="d-flex justify-content-between py-3">
+                <span>Teachers and Lecturers</span>
+                <strong>{{ total_teachers }}</strong>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

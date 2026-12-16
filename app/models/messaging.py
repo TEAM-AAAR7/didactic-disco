@@ -62,3 +62,15 @@ class Message(db.Model):
     sender = db.relationship("User", foreign_keys=[sender_id])
     recipient = db.relationship("User", foreign_keys=[recipient_id])
     group = db.relationship("MessageGroup")
+
+class DirectConversationPreference(db.Model):
+    """Per-user visibility settings for a direct conversation; messages are never deleted."""
+    __tablename__ = "direct_conversation_preferences"
+    __table_args__ = (db.UniqueConstraint("user_id", "other_user_id", name="uq_conversation_preference"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    other_user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    archived_at = db.Column(db.DateTime(timezone=True), nullable=True)
+    cleared_at = db.Column(db.DateTime(timezone=True), nullable=True)
+    updated_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)

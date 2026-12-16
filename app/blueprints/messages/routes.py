@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user
 
@@ -31,7 +33,53 @@ def index():
         convos=svc.conversations(current_user),
         groups=svc.my_groups(current_user),
         is_staff=current_user.role in STAFF_ROLES,
+        archived_view=False,
     )
+
+
+@messages_bp.route("/archived")
+@roles_required(*ALL_ROLES)
+def archived():
+    return render_template(
+        "messages/index.html",
+        convos=svc.conversations(current_user, archived=True),
+        groups=[],
+        is_staff=current_user.role in STAFF_ROLES,
+        archived_view=True,
+    )
+
+
+@messages_bp.route("/with/<int:user_id>/archive", methods=["POST"])
+@roles_required(*ALL_ROLES)
+def archive_conversation(user_id):
+    other = db.session.get(User, user_id)
+    if other is None or other.id == current_user.id or not svc.has_history(current_user, other):
+        abort(404)
+    svc.set_conversation_archived(current_user, other, True)
+    flash("Conversation archived for you.", "success")
+    return redirect(url_for("messages.index"))
+
+
+@messages_bp.route("/with/<int:user_id>/restore", methods=["POST"])
+@roles_required(*ALL_ROLES)
+def restore_conversation(user_id):
+    other = db.session.get(User, user_id)
+    if other is None or other.id == current_user.id or not svc.has_history(current_user, other):
+        abort(404)
+    svc.set_conversation_archived(current_user, other, False)
+    flash("Conversation restored to your inbox.", "success")
+    return redirect(url_for("messages.archived"))
+
+
+@messages_bp.route("/with/<int:user_id>/clear", methods=["POST"])
+@roles_required(*ALL_ROLES)
+def clear_conversation(user_id):
+    other = db.session.get(User, user_id)
+    if other is None or other.id == current_user.id or not svc.has_history(current_user, other):
+        abort(404)
+    svc.clear_conversation_for_user(current_user, other)
+    flash("Previous messages cleared from your view only.", "success")
+    return redirect(url_for("messages.thread", user_id=other.id))
 
 
 @messages_bp.route("/new", methods=["GET", "POST"])

@@ -5,12 +5,12 @@
 
 <div class="d-flex flex-wrap gap-2 mb-3">
   <a class="btn btn-dark btn-sm" href="{{ url_for('students.new_student') }}">New student</a>
-  <a class="btn btn-outline-dark btn-sm" href="{{ url_for('students.import_students') }}">Import CSV</a>
+  {% if current_user.role == 'HOD' %}<a class="btn btn-outline-dark btn-sm" href="{{ url_for('students.import_students') }}">Import CSV</a>{% endif %}
   <form method="get" class="d-flex flex-wrap gap-2">
     <input class="form-control form-control-sm" style="max-width: 240px;" type="search" name="q"
            value="{{ q }}" placeholder="Search name, register no or email">
     <select class="form-select form-select-sm" name="class_id" onchange="this.form.submit()">
-      <option value="">All classes</option>
+      <option value="">{{ "My classes" if current_user.role == "CLASS_TEACHER" else "All classes" }}</option>
       {% for c in classes %}
         <option value="{{ c.id }}" {{ "selected" if c.id == class_id }}>{{ c.label }}</option>
       {% endfor %}

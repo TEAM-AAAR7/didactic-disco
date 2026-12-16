@@ -36,3 +36,13 @@ class AnnouncementRead(db.Model):
     announcement_id = db.Column(db.Integer, db.ForeignKey("announcements.id"), nullable=False)
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
     read_at = db.Column(db.DateTime(timezone=True), nullable=True, default=utcnow)
+
+class PersonalAnnouncementArchive(db.Model):
+    """Hides an announcement for one user without changing its global status."""
+    __tablename__ = "personal_announcement_archives"
+    __table_args__ = (db.UniqueConstraint("announcement_id", "user_id", name="uq_personal_announcement_archive"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    announcement_id = db.Column(db.Integer, db.ForeignKey("announcements.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    archived_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utcnow)

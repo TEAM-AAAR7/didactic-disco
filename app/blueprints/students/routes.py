@@ -6,6 +6,7 @@ import string
 from itertools import islice
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask_login import current_user
 from sqlalchemy import or_
 from sqlalchemy.exc import IntegrityError
 
@@ -32,11 +33,12 @@ def temp_password(length=10):
 
 
 def active_classes():
-    return (
-        ClassGroup.query.filter_by(is_active=True)
-        .order_by(ClassGroup.batch.desc(), ClassGroup.semester, ClassGroup.section)
-        .all()
-    )
+    query = ClassGroup.query.filter_by(is_active=True)
+    if current_user.is_authenticated and current_user.role == "CLASS_TEACHER":
+        query = query.filter_by(class_teacher_id=current_user.id)
+    return query.order_by(
+        ClassGroup.batch.desc(), ClassGroup.semester, ClassGroup.section
+    ).all()
 
 
 def validate_student_fields(register_no, name, email, phone):
@@ -54,11 +56,17 @@ def validate_student_fields(register_no, name, email, phone):
 # ---------- List ----------
 
 @students_bp.route("/")
-@roles_required("HOD")
+@roles_required("HOD", "CLASS_TEACHER")
 def student_list():
     class_id = request.args.get("class_id", type=int)
     query = Student.query
+    allowed_classes = active_classes()
+    allowed_ids = [c.id for c in allowed_classes]
+    if current_user.role == "CLASS_TEACHER":
+        query = query.filter(Student.class_group_id.in_(allowed_ids))
     if class_id:
+        if class_id not in allowed_ids:
+            abort(404)
         query = query.filter_by(class_group_id=class_id)
     q = request.args.get("q", "").strip()[:50]
     if q:
@@ -74,7 +82,7 @@ def student_list():
     return render_template(
         "students/student_list.html",
         students=rows,
-        classes=active_classes(),
+        classes=allowed_classes,
         class_id=class_id,
         q=q,
     )
@@ -83,9 +91,12 @@ def student_list():
 # ---------- Create one ----------
 
 @students_bp.route("/new", methods=["GET", "POST"])
-@roles_required("HOD")
+@roles_required("HOD", "CLASS_TEACHER")
 def new_student():
     classes = active_classes()
+    if not classes:
+        flash("No active class is assigned to your account. Contact your HOD.", "warning")
+        return redirect(url_for("dashboard.home"))
 
     if request.method == "POST":
         register_no = request.form.get("register_no", "").strip().upper()
@@ -240,13 +251,15 @@ def import_students():
 # ---------- Edit one ----------
 
 @students_bp.route("/<int:student_id>/edit", methods=["GET", "POST"])
-@roles_required("HOD")
+@roles_required("HOD", "CLASS_TEACHER")
 def edit_student(student_id):
     student = db.session.get(Student, student_id)
     if student is None:
         abort(404)
 
     classes = active_classes()
+    if current_user.role == "CLASS_TEACHER" and student.class_group_id not in [c.id for c in classes]:
+        abort(404)
     if student.class_group not in classes:
         classes = [student.class_group] + classes
 

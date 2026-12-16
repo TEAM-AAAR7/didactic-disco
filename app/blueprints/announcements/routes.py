@@ -4,7 +4,7 @@ from flask import Blueprint, abort, flash, redirect, render_template, request, u
 from flask_login import current_user
 
 from app.extensions import db
-from app.models import Announcement, AnnouncementRead
+from app.models import Announcement, AnnouncementRead, PersonalAnnouncementArchive
 from app.services import announcement_service
 from app.services.authorization import roles_required
 
@@ -36,7 +36,55 @@ def index():
         items=items,
         fresh=fresh,
         can_post=current_user.role in STAFF_ROLES,
+        archived_view=False,
     )
+
+
+@announcements_bp.route("/archived")
+@roles_required(*ALL_ROLES)
+def archived():
+    items = announcement_service.visible_announcements(current_user, archived=True).limit(100).all()
+    return render_template(
+        "announcements/index.html",
+        items=items,
+        fresh=set(),
+        can_post=False,
+        archived_view=True,
+    )
+
+
+@announcements_bp.route("/<int:announcement_id>/hide-for-me", methods=["POST"])
+@roles_required(*ALL_ROLES)
+def hide_for_me(announcement_id):
+    item = db.session.get(Announcement, announcement_id)
+    if item is None or item not in announcement_service.visible_announcements(current_user).all():
+        abort(404)
+    existing = PersonalAnnouncementArchive.query.filter_by(
+        announcement_id=item.id, user_id=current_user.id
+    ).first()
+    if existing is None:
+        db.session.add(PersonalAnnouncementArchive(
+            announcement_id=item.id, user_id=current_user.id
+        ))
+        db.session.commit()
+    flash("Announcement hidden from your feed.", "success")
+    return redirect(url_for("announcements.index"))
+
+
+@announcements_bp.route("/<int:announcement_id>/restore-for-me", methods=["POST"])
+@roles_required(*ALL_ROLES)
+def restore_for_me(announcement_id):
+    item = db.session.get(Announcement, announcement_id)
+    if item is None:
+        abort(404)
+    archived = PersonalAnnouncementArchive.query.filter_by(
+        announcement_id=item.id, user_id=current_user.id
+    ).first()
+    if archived is not None:
+        db.session.delete(archived)
+        db.session.commit()
+    flash("Announcement restored to your feed.", "success")
+    return redirect(url_for("announcements.archived"))
 
 
 @announcements_bp.route("/new", methods=["GET", "POST"])

@@ -1,0 +1,65 @@
+
+{% extends "base.html" %}
+{% block title %}Register College | ARETE Stay.Ahead{% endblock %}
+
+{% block content %}
+<h1 class="auth-title">Register your college</h1>
+<p class="auth-sub">Create your college administrator account.</p>
+
+<form method="POST" novalidate class="auth-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="mb-3">
+        <label for="college_name" class="form-label">College name</label>
+        <input type="text" class="form-control" id="college_name"
+               name="college_name" maxlength="150" required
+               value="{{ request.form.get('college_name', '') }}">
+    </div>
+
+    <div class="mb-3">
+        <label for="admin_name" class="form-label">Administrator name</label>
+        <input type="text" class="form-control" id="admin_name"
+               name="admin_name" maxlength="100" required
+               value="{{ request.form.get('admin_name', '') }}">
+    </div>
+
+    <div class="mb-3">
+        <label for="email" class="form-label">College email</label>
+        <input type="email" class="form-control" id="email"
+               name="email" required
+               value="{{ request.form.get('email', '') }}">
+    </div>
+
+    <div class="mb-3">
+        <label for="login_id" class="form-label">Administrator login ID</label>
+        <input type="text" class="form-control" id="login_id"
+               name="login_id" minlength="3" maxlength="30"
+               autocomplete="username" required
+               value="{{ request.form.get('login_id', '') }}">
+    </div>
+
+    <div class="mb-3">
+        <label for="password" class="form-label">Password</label>
+        <input type="password" class="form-control" id="password"
+               name="password" minlength="10"
+               autocomplete="new-password" required>
+    </div>
+
+    <div class="mb-4">
+        <label for="confirm_password" class="form-label">
+            Confirm password
+        </label>
+        <input type="password" class="form-control" id="confirm_password"
+               name="confirm_password" autocomplete="new-password" required>
+    </div>
+
+    <button type="submit" class="btn btn-dark btn-lg w-100">
+        Register College
+    </button>
+</form>
+
+<p class="auth-sub text-center mt-3 mb-0">
+    Already registered?
+    <a href="{{ url_for('auth.login') }}">Log in</a>
+</p>
+{% endblock %}
