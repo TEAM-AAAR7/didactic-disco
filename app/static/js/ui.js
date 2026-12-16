@@ -40,3 +40,26 @@
     });
   });
 })();
+(function () {
+  var cards = document.querySelectorAll(".stat, .action");
+  cards.forEach(function (c) {
+    c.addEventListener("pointermove", function (e) {
+      var r = c.getBoundingClientRect();
+      c.style.setProperty("--x", (e.clientX - r.left) + "px");
+      c.style.setProperty("--y", (e.clientY - r.top) + "px");
+    });
+  });
+  if (!("IntersectionObserver" in window)) return;
+  document.documentElement.classList.add("js");
+  var seen = new IntersectionObserver(function (list) {
+    var n = 0;
+    list.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      en.target.style.transitionDelay = (n++ * 70) + "ms";
+      en.target.classList.add("seen");
+      seen.unobserve(en.target);
+      setTimeout(function () { en.target.style.transitionDelay = ""; }, 1200);
+    });
+  });
+  cards.forEach(function (c) { c.classList.add("reveal"); seen.observe(c); });
+})();
