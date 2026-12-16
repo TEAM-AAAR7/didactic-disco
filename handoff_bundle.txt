@@ -1,0 +1,1034 @@
+﻿
+===== FILE: README.md =====
+# ARETE_Stay.Ahead
+
+Academic performance, attendance, student planning and monitoring platform.
+Diploma in Information Technology final-year capstone, 2026.
+
+**Team:** S. Ragavan, K. Asan Mohaideen, S. Ajay, S. Ahmed
+
+ARETE stands for excellence, continuous improvement and pursuing one's potential.
+Stay.Ahead stands for proactive planning, consistency and preparation instead of last-minute reaction.
+
+## Features
+- Role-based access (strict backend RBAC): HOD, Class Teacher, Lecturer, Student
+- Standard attendance and secure token-based QR attendance (rotating QR, server-validated)
+- Assessments, marks, GPA / CGPA and grade calculation
+- Rule-based academic risk flags
+- Role dashboards, announcements, exam/event schedule (archive, never delete)
+- Messaging and class groups, student study goals and tasks
+- Printable reports and CSV export (formula-injection protected)
+
+## Tech stack
+Python 3.12, Flask (Blueprints, SQLAlchemy, Flask-Migrate, Flask-Login, CSRFProtect),
+Jinja2, Bootstrap 5, SQLite (portable to MySQL/PostgreSQL), segno (QR).
+
+## Setup (Windows PowerShell)
+```powershell
+git clone https://github.com/TEAM-AAAR7/didactic-disco.git
+cd didactic-disco
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+flask db upgrade
+```
+
+Seed data (optional, for demo):
+```powershell
+python seed_academic.py
+python seed_assignments.py
+python seed_demo.py
+```
+
+Run:
+```powershell
+python -m compileall app
+python run.py
+```
+Open http://127.0.0.1:5000
+
+For the QR test on other devices on the same network:
+```powershell
+flask run --host 0.0.0.0
+```
+Do not use debug mode when listening on 0.0.0.0.
+
+## Helper scripts
+| Script | Purpose |
+|--------|---------|
+| set_password.py `<login_id>` | Set a user's password |
+| list_users.py | List all users |
+| add_team.py | Create the team's student accounts |
+| security_audit.py | RBAC audit, writes RBAC_MATRIX.csv |
+| audit_idor.py | IDOR audit, writes IDOR_MATRIX.csv |
+
+## Security summary
+Server-side validation, CSRF protection, session cookies (HttpOnly, SameSite Lax),
+account lockout (5 failed attempts, 15 minutes), forced password change after reset,
+administrator-assisted password recovery, other users' records return 404.
+
+## Future scope
+Biometric attendance, email/OTP self-service password reset, Content-Security-Policy hardening.
+
+
+===== FILE: AI_HANDOFF.md =====
+# ARETE_Stay.Ahead - handoff (10 Dec 2026, evening)
+
+Act as my Principal Architect, Designer, DB/Security Engineer and Technical Mentor.
+Diploma in IT capstone, deadline 31 Dec 2026. I am K. Asan Mohaideen, the only
+active developer (team: S. Ragavan, S. Ajay, S. Ahmed). ALL FEATURES ARE BUILT. We are in FEATURE FREEZE:
+only security checks, bug fixes, testing and documents.
+
+## How to work with me
+- Complete paste-ready files. State the full file path and NEW or REPLACE before every file.
+- Windows PowerShell + VS Code + Git. After each change I run `python -m compileall app` and `python run.py`.
+- Never guess my code. To edit a file you have not seen, ask me to run `Get-Content <path>`,
+  or give a `patch_xxx.py` (str.replace, refuses unless the anchor appears exactly once, prints "ok", I delete it).
+- One task = one branch; commit, merge to main, push. Short replies, no over-engineering.
+- Offer 2-3 options with a recommended default so I can answer in one word.
+- My internet sometimes fails on `git push`; I retry later.
+- English with some Tanglish is fine. Never ask for passwords.
+
+## Stack and layout
+Python 3.12, Flask (Blueprints, SQLAlchemy, Flask-Migrate, Flask-Login, CSRFProtect), Jinja2,
+Bootstrap 5 + app/static/css/arete.css, SQLite (portable), segno. Repo TEAM-AAAR7/didactic-disco, main.
+16 blueprints in app/blueprints/<name>/routes.py, 10 services in app/services/, 20 tables in app/models/.
+Roles: HOD, CLASS_TEACHER, LECTURER, STUDENT via @roles_required. Other users' records return 404.
+
+## Done
+- RBAC audit fixed and valid: security_audit.py, RBAC_MATRIX.csv (26 GET routes, 0 problems).
+- IDOR audit: audit_idor.py, IDOR_MATRIX.csv (24 tests, all pass).
+- app/security.py uses app.config.update; SameSite Lax verified.
+- add_team.py run: S. Ragavan 25500178 and S. Ajay 25500170 created; S. Ahmed 25500169 already existed.
+- TEST_CHECKLIST.md and README.md committed. All pushed; main at 90efd46 or later.
+
+## Remaining (in order)
+3. Click-through of all 4 roles (TEST_CHECKLIST.md A-D, F) - in progress; phone QR test (E) at home
+   (phones are banned at college); mobile layout and dark mode.
+4. Production-style run (`flask run --host 0.0.0.0`, NO debug), strong passwords, remove or ignore helper scripts.
+5. Confirm real GPA GRADE_SCALE and risk thresholds with my HOD, then update the constants.
+6. Documents: SRS, ER diagram (20 tables), project report, test cases, screenshots, daily work log (Google Forms to HOD).
+7. Optional: team credits / About page.
+Future scope: biometric attendance, email/OTP reset, CSP hardening, HTTPS.
+
+## Known notes
+- No CSP header (deliberately skipped). SESSION_COOKIE_SECURE False for HTTP LAN demo.
+- Firewall rule "ARETE 5000" was removed; re-create (admin PowerShell) only for the home phone test.
+- Assumed grade scale and risk thresholds are placeholders until the HOD confirms.
+
+Reply "ready", then give me the next exact step.
+## Update 14 Dec 2026 (late)
+- Branch feature/schedule-attendance-fixes (commit 66efed5), pushed, NOT merged to main, NOT browser-tested.
+- main = verified version (c5b6b94): audits pass (RBAC 0 problems, IDOR 24/24), fresh-install tested, setup.bat / start.bat / setup_clean.bat / create_admin.py exist.
+- On the branch: schedule duplicate and venue-clash check, schedule edit, student edit and search, motion.css, polish.css, polish.js, first_name filter for dashboard greetings, QR box size fix, admin flash comma fix.
+- Untested on the branch: schedule clash cases, /schedule/<id>/edit, /students/<id>/edit, first-name greeting, login animation.
+- Next: finish the login page redesign (bigger form, iOS-style liquid ripple and glow), edit forms for users/classes/subjects/teaching assignments, HOD-only password reset, class teacher adds students (own class only).
+- Later: dashboard widget choice, start-of-day briefing card, re-auth for sensitive pages plus idle timeout, profile pictures, homework module (decide: teaching assignment vs homework).
+- Deferred: audio messages (needs HTTPS), multiple organizations.
+- Rules: after each change run python -m compileall app, python security_audit.py, python audit_idor.py. Merge to main only after a browser test.
+
+
+===== FILE: PROJECT_CONTEXT.txt =====
+=== BRANCH ===
+main
+
+=== LAST 15 COMMITS ===
+90efd46 docs: README with setup steps
+7d64daa docs: click-through test checklist with results
+3273b26 feat: add_team script for teammate student accounts
+1296747 test: IDOR audit for parameterised routes, 24 passing
+ed632cb fix: valid RBAC audit, SameSite Lax config, RBAC matrix
+716cf0a feat: working security audit, security wiring and demo seed data
+301efad feat: security headers, error pages, audit and RBAC matrix
+d431480 feat: messaging with class groups and custom groups
+6512f29 wip: messaging models, service and handoff docs
+c18a124 chore: ignore saved passwords file
+9767335 feat: token QR attendance
+c561bd7 fix: schedule service name and index page; feat: study goals and tasks
+0fd5358 feat: exam and event schedules with archive
+ec4ab0f feat: CSV and printable reports
+202ee19 feat: announcements on dashboards and viewer tracking
+
+=== UNCOMMITTED CHANGES ===
+
+=== MIGRATIONS (oldest to newest by time) ===
+fb442775b52a_created_users_table.py
+c186e3b4c68a_add_academic_structure.py
+da14eb0e03da_add_attendance_tables.py
+9fc48fe1ecf4_add_assessments_and_marks.py
+dfa1c258cdcb_announcement_read_time.py
+b07e753cd4d6_add_announcements.py
+ae12982bf269_add_schedule_events_and_study_goals.py
+d1a208cbaf97_add_qr_attendance.py
+aeda410e2ca2_add_messaging.py
+
+=== FILE TREE ===
+app\blueprints\academic\routes.py
+app\blueprints\academic\__init__.py
+app\blueprints\admin\routes.py
+app\blueprints\admin\__init__.py
+app\blueprints\announcements\routes.py
+app\blueprints\attendance\routes.py
+app\blueprints\attendance\__init__.py
+app\blueprints\auth\routes.py
+app\blueprints\auth\__init__.py
+app\blueprints\dashboard\routes.py
+app\blueprints\dashboard\__init__.py
+app\blueprints\goals\routes.py
+app\blueprints\goals\__init__.py
+app\blueprints\marks\routes.py
+app\blueprints\marks\__init__.py
+app\blueprints\messages\routes.py
+app\blueprints\messages\__init__.py
+app\blueprints\portal\routes.py
+app\blueprints\qr\routes.py
+app\blueprints\qr\__init__.py
+app\blueprints\reports\routes.py
+app\blueprints\reports\__init__.py
+app\blueprints\risk\routes.py
+app\blueprints\risk\__init__.py
+app\blueprints\schedule\routes.py
+app\blueprints\schedule\__init__.py
+app\blueprints\students\routes.py
+app\blueprints\students\__init__.py
+app\blueprints\teaching\routes.py
+app\blueprints\teaching\__init__.py
+app\blueprints\__init__.py
+app\models\academic.py
+app\models\announcement.py
+app\models\assessment.py
+app\models\attendance.py
+app\models\messaging.py
+app\models\qr.py
+app\models\schedule.py
+app\models\study.py
+app\models\user.py
+app\models\__init__.py
+app\services\announcement_service.py
+app\services\attendance_service.py
+app\services\authorization.py
+app\services\calculations.py
+app\services\marks_service.py
+app\services\messaging_service.py
+app\services\qr_service.py
+app\services\report_service.py
+app\services\risk_service.py
+app\services\schedule_service.py
+app\services\__init__.py
+app\static\css\arete.css
+app\static\js\arete.js
+app\templates\academic\classes.html
+app\templates\academic\class_form.html
+app\templates\academic\subjects.html
+app\templates\academic\subject_form.html
+app\templates\admin\users.html
+app\templates\announcements\index.html
+app\templates\announcements\new.html
+app\templates\announcements\viewers.html
+app\templates\attendance\mark.html
+app\templates\attendance\my_classes.html
+app\templates\auth\change_password.html
+app\templates\auth\login.html
+app\templates\auth\__init__.py
+app\templates\dashboard\hod.html
+app\templates\dashboard\lecturer.html
+app\templates\dashboard\student.html
+app\templates\dashboard\teacher.html
+app\templates\dashboard\__init__.py
+app\templates\errors\error.html
+app\templates\goals\index.html
+app\templates\marks\assessment_form.html
+app\templates\marks\enter.html
+app\templates\marks\index.html
+app\templates\messages\group.html
+app\templates\messages\index.html
+app\templates\messages\new.html
+app\templates\messages\new_group.html
+app\templates\messages\thread.html
+app\templates\partials\announcements_panel.html
+app\templates\partials\goals_panel.html
+app\templates\partials\upcoming_panel.html
+app\templates\portal\attendance.html
+app\templates\portal\marks.html
+app\templates\portal\results.html
+app\templates\qr\confirm.html
+app\templates\qr\result.html
+app\templates\qr\show.html
+app\templates\qr\start.html
+app\templates\reports\index.html
+app\templates\reports\view.html
+app\templates\risk\index.html
+app\templates\risk\student.html
+app\templates\schedule\index.html
+app\templates\schedule\new.html
+app\templates\students\import_form.html
+app\templates\students\import_result.html
+app\templates\students\student_form.html
+app\templates\students\student_list.html
+app\templates\teaching\assignment_form.html
+app\templates\teaching\assignment_list.html
+app\templates\base.html
+app\templates\base.old.html
+app\utils\decorators.py
+app\extensions.py
+app\security.py
+app\__init__.py
+
+=== ROUTES ===
+Endpoint                    Methods    Rule                                            
+--------------------------  ---------  ------------------------------------------------
+academic.classes            GET        /academic/classes                               
+academic.new_class          GET, POST  /academic/classes/new                           
+academic.new_subject        GET, POST  /academic/subjects/new                          
+academic.subjects           GET        /academic/subjects                              
+academic.toggle_subject     POST       /academic/subjects/<int:subject_id>/toggle      
+admin.create_user           POST       /admin/users/create                             
+admin.users                 GET        /admin/users                                    
+announcements.archive       POST       /announcements/<int:announcement_id>/archive    
+announcements.index         GET        /announcements/                                 
+announcements.new           GET, POST  /announcements/new                              
+announcements.viewers       GET        /announcements/<int:announcement_id>/viewers    
+attendance.mark             GET, POST  /attendance/mark/<int:assignment_id>            
+attendance.my_classes       GET        /attendance/                                    
+auth.change_password        GET, POST  /auth/change-password                           
+auth.login                  GET, POST  /auth/login                                     
+auth.logout                 GET        /auth/logout                                    
+dashboard.home              GET        /                                               
+goals.add_task              POST       /goals/<int:goal_id>/task                       
+goals.archive               POST       /goals/<int:goal_id>/archive                    
+goals.index                 GET        /goals/                                         
+goals.new_goal              POST       /goals/new                                      
+goals.toggle_task           POST       /goals/task/<int:task_id>/toggle                
+marks.deactivate            POST       /marks/assessment/<int:assessment_id>/deactivate
+marks.enter                 GET, POST  /marks/assessment/<int:assessment_id>/enter     
+marks.index                 GET        /marks/                                         
+marks.new_assessment        GET, POST  /marks/assignment/<int:assignment_id>/new       
+messages.archive_group      POST       /messages/group/<int:group_id>/archive          
+messages.group_chat         GET, POST  /messages/group/<int:group_id>                  
+messages.index              GET        /messages/                                      
+messages.new                GET, POST  /messages/new                                   
+messages.new_group          GET, POST  /messages/groups/new                            
+messages.thread             GET, POST  /messages/with/<int:user_id>                    
+portal.attendance           GET        /me/attendance                                  
+portal.marks                GET        /me/marks                                       
+portal.results              GET        /me/results                                     
+qr.close                    POST       /attendance/qr/<int:window_id>/close            
+qr.scan                     GET, POST  /attendance/qr/scan/<token>                     
+qr.show                     GET        /attendance/qr/<int:window_id>                  
+qr.start                    GET, POST  /attendance/qr/start/<int:assignment_id>        
+qr.status                   GET        /attendance/qr/<int:window_id>/status           
+qr.token                    POST       /attendance/qr/<int:window_id>/token            
+reports.index               GET        /reports/                                       
+reports.view                GET        /reports/<kind>/<int:class_id>                  
+risk.index                  GET        /risk/                                          
+risk.student_detail         GET        /risk/student/<int:student_id>                  
+schedule.archive            POST       /schedule/<int:event_id>/archive                
+schedule.index              GET        /schedule/                                      
+schedule.new                GET, POST  /schedule/new                                   
+static                      GET        /static/<path:filename>                         
+students.import_students    GET, POST  /students/import                                
+students.new_student        GET, POST  /students/new                                   
+students.student_list       GET        /students/                                      
+teaching.assignment_list    GET        /teaching/                                      
+teaching.new_assignment     GET, POST  /teaching/new                                   
+teaching.toggle_assignment  POST       /teaching/<int:assignment_id>/toggle            
+
+
+===== FILE: PROJECT_STATE.md =====
+# ARETE Stay.Ahead - project state
+Stack: Flask, SQLAlchemy, Flask-Migrate, Flask-Login, Flask-WTF, Bootstrap 5, SQLite
+Run: venv\Scripts\Activate.ps1, then python run.py
+
+## Done
+- App factory, extensions, User model, login/logout, base.html
+
+## Working on
+- Login test, then dashboard placeholder
+
+## Next
+- Login lockout, password change, role-based dashboards
+
+===== FILE: PROGRESS.md =====
+# ARETE progress
+## Done
+- (date) module name, branch, merged yes/no
+## In progress
+- module, what works, what is still broken
+## Next
+- next module
+## Known problems
+- e.g. QR not tested on phone, grade scale is an assumption
+
+===== FILE: requirements.txt =====
+alembic==1.20.1
+blinker==1.9.0
+click==8.5.1
+colorama==0.4.6
+dnspython==2.9.2
+email-validator==2.4.0
+Flask==3.1.3
+Flask-Login==0.6.3
+Flask-Migrate==4.1.0
+Flask-SQLAlchemy==3.1.1
+Flask-WTF==1.3.0
+idna==3.20
+iniconfig==2.3.1
+itsdangerous==2.2.0
+Jinja2==3.1.6
+Mako==1.4.3
+MarkupSafe==3.0.4
+packaging==26.4
+pluggy==1.7.0
+pyflakes==4.1.0
+Pygments==2.21.0
+pytest==9.2.0
+python-dotenv==1.2.4
+segno==1.6.6
+SQLAlchemy==2.1.9
+typing_extensions==4.16.0
+waitress==3.0.2
+Werkzeug==3.1.9
+WTForms==3.3.2
+
+
+===== FILE: run.py =====
+
+import os
+
+from app import create_app
+
+app = create_app()
+
+if __name__ == "__main__":
+    app.run(
+        host=os.getenv("HOST", "127.0.0.1"),
+        port=int(os.getenv("PORT", "5000")),
+        debug=os.getenv("FLASK_DEBUG", "0").lower()
+        in ("1", "true", "yes"),
+    )
+
+
+===== FILE: config.py =====
+
+import os
+import secrets
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent
+
+# Load settings belonging to this particular installation.
+load_dotenv(BASE_DIR / ".env", override=False)
+
+INSTANCE_DIR = Path(
+    os.getenv("ARETE_INSTANCE_DIR", str(BASE_DIR / "instance"))
+).resolve()
+
+INSTANCE_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def get_secret_key():
+    configured_key = os.getenv("SECRET_KEY")
+
+    if configured_key:
+        return configured_key
+
+    # Keep the generated key persistent across restarts.
+    key_file = INSTANCE_DIR / "secret_key"
+
+    if key_file.exists():
+        return key_file.read_text(encoding="utf-8").strip()
+
+    new_key = secrets.token_hex(32)
+    key_file.write_text(new_key, encoding="utf-8")
+
+    return new_key
+
+
+class Config:
+    SECRET_KEY = get_secret_key()
+
+    SQLALCHEMY_DATABASE_URI = os.getenv(
+        "DATABASE_URL",
+        f"sqlite:///{(INSTANCE_DIR / 'app.db').as_posix()}"
+    )
+
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+
+
+===== FILE: .env.example =====
+SECRET_KEY=your-secret-key
+
+===== FILE: app/__init__.py =====
+
+from flask import Flask, request, redirect, session, url_for
+from flask_login import current_user
+
+from config import Config
+from app.extensions import db, migrate, login_manager, csrf
+from app.models.user import User
+
+from app.blueprints.auth.routes import auth_bp
+from app.blueprints.dashboard.routes import dashboard_bp
+from app.blueprints.admin.routes import admin_bp
+from app.blueprints.academic.routes import academic_bp
+from app.blueprints.students.routes import students_bp
+from app.blueprints.teaching.routes import teaching_bp
+from app.blueprints.attendance.routes import attendance_bp
+from app.blueprints.marks.routes import marks_bp
+from app.blueprints.portal.routes import portal_bp
+from app.blueprints.risk.routes import risk_bp
+from app.blueprints.announcements.routes import announcements_bp
+from app.blueprints.reports.routes import reports_bp
+from app.blueprints.schedule.routes import schedule_bp
+from app.blueprints.goals.routes import goals_bp
+from app.blueprints.qr.routes import qr_bp
+from app.blueprints.messages.routes import messages_bp
+from app.blueprints.registration.routes import registration_bp
+from app.blueprints.assignments.routes import assignments_bp
+from app.security import init_security
+
+
+def create_app(config_class=Config):
+    app = Flask(__name__)
+
+    app.config.from_object(config_class)
+
+    db.init_app(app)
+
+    @app.template_filter("first_name")
+    def first_name(full_name):
+        import re
+        words = [w for w in re.split(r"[.\s]+", full_name or "") if w]
+        real = [w for w in words if len(w) > 1]
+        return (real or words or [""])[0]
+
+    migrate.init_app(app, db)
+    login_manager.init_app(app)
+    csrf.init_app(app)
+
+    login_manager.login_view = "auth.login"
+
+    @login_manager.user_loader
+    def load_user(user_id):
+        return db.session.get(User, int(user_id))
+
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(dashboard_bp)
+    app.register_blueprint(admin_bp)
+    app.register_blueprint(academic_bp)
+    app.register_blueprint(students_bp)
+    app.register_blueprint(teaching_bp)
+    app.register_blueprint(risk_bp)
+    app.register_blueprint(announcements_bp)
+    app.register_blueprint(reports_bp)
+    app.register_blueprint(schedule_bp)
+    app.register_blueprint(goals_bp)
+    app.register_blueprint(qr_bp)
+    app.register_blueprint(messages_bp)
+    app.register_blueprint(registration_bp)
+    app.register_blueprint(assignments_bp)
+
+    init_security(app)
+
+    app.register_blueprint(marks_bp)
+    app.register_blueprint(attendance_bp)
+    app.register_blueprint(portal_bp)
+
+    @app.before_request
+    def force_password_change():
+        if current_user.is_authenticated and current_user.must_change_password:
+            allowed = ("auth.change_password", "auth.logout", "static")
+            if request.endpoint and request.endpoint not in allowed:
+                return redirect(url_for("auth.change_password"))
+
+    @app.context_processor
+    def inject_dashboard_helpers():
+        def hod_stats():
+            from app.models import (
+                ClassGroup,
+                Student,
+                Subject,
+                TeachingAssignment,
+            )
+
+            return {
+                "students": Student.query.count(),
+                "classes": ClassGroup.query.filter_by(is_active=True).count(),
+                "subjects": Subject.query.filter_by(is_active=True).count(),
+                "assignments": TeachingAssignment.query.filter_by(
+                    is_active=True
+                ).count(),
+            }
+
+        return {"hod_stats": hod_stats}
+
+    # Separate-college mode is unfinished, so it is switched off.
+    # A cookie from that mode must never match a user in the main database.
+    @app.before_request
+    def drop_college_session():
+        if session.get("college_code"):
+            session.clear()
+
+    return app
+
+===== FILE: app/extensions.py =====
+
+from flask_sqlalchemy import SQLAlchemy
+from flask_migrate import Migrate
+from flask_login import LoginManager
+from flask_wtf.csrf import CSRFProtect
+
+from app.platform.tenant_session import TenantSession
+
+db = SQLAlchemy(
+    session_options={"class_": TenantSession}
+)
+
+migrate = Migrate()
+login_manager = LoginManager()
+csrf = CSRFProtect()
+
+
+===== FILE: app/security.py =====
+from datetime import timedelta
+
+from flask import render_template, request
+from flask_login import current_user
+
+from app.extensions import db
+
+
+def init_security(app):
+    app.config.update(
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+        PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
+        MAX_CONTENT_LENGTH=2 * 1024 * 1024,  # 2 MB, enough for CSV import
+    )
+
+    @app.after_request
+    def add_headers(response):
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "same-origin")
+        if not request.path.startswith("/static") and current_user.is_authenticated:
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
+    def page(code, title, message):
+        return render_template("errors/error.html", code=code, title=title, message=message), code
+
+    @app.errorhandler(403)
+    def forbidden(e):
+        return page(403, "Access denied", "You do not have permission to open this page.")
+
+    @app.errorhandler(404)
+    def not_found(e):
+        return page(404, "Page not found", "That page does not exist, or it is not available to you.")
+
+    @app.errorhandler(413)
+    def too_large(e):
+        return page(413, "File too large", "The file you uploaded is larger than 2 MB.")
+
+    @app.errorhandler(500)
+    def server_error(e):
+        db.session.rollback()
+        return page(500, "Something went wrong", "The error has been logged. Please try again.")
+
+===== FILE: app/models/__init__.py =====
+from app.models.user import User
+from app.models.attendance import AttendanceSession, AttendanceRecord
+from app.models.assessment import Assessment, Mark
+from app.models.announcement import Announcement, AnnouncementRead, PersonalAnnouncementArchive
+from app.models.schedule import ScheduleEvent
+from app.models.study import StudyGoal, StudyTask
+from app.models.qr import QrWindow, QrToken
+from app.models.messaging import MessageGroup, GroupMember, Message, DirectConversationPreference
+from app.models.academic import (
+    Department, ClassGroup, Subject, Student, TeachingAssignment,
+)
+from app.models.registration import RegistrationRequest
+
+from app.models.student_assignment import StudentAssignment, AssignmentSubmission
+
+
+===== FILE: app/models/user.py =====
+from datetime import datetime, timedelta
+
+from flask_login import UserMixin
+from werkzeug.security import generate_password_hash, check_password_hash
+
+from app.extensions import db
+
+MAX_FAILED_ATTEMPTS = 5
+LOCK_MINUTES = 15
+
+
+class User(UserMixin, db.Model):
+    __tablename__ = "users"
+
+    id = db.Column(db.Integer, primary_key=True)
+    login_id = db.Column(db.String(50), unique=True, nullable=False)
+    name = db.Column(db.String(100), nullable=False)
+    email = db.Column(db.String(120), unique=True, nullable=False)
+    password_hash = db.Column(db.String(255), nullable=False)
+    role = db.Column(db.String(20), nullable=False)
+    status = db.Column(db.String(20), default="ACTIVE", nullable=False)
+    must_change_password = db.Column(db.Integer, default=0, nullable=False)
+    failed_attempts = db.Column(db.Integer, default=0, nullable=False)
+    locked_until = db.Column(db.DateTime)
+    last_login_at = db.Column(db.DateTime)
+
+    def set_password(self, password):
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password):
+        return check_password_hash(self.password_hash, password)
+
+    def is_locked(self):
+        return self.locked_until is not None and self.locked_until > datetime.utcnow()
+
+    def register_failed_login(self):
+        self.failed_attempts += 1
+        if self.failed_attempts >= MAX_FAILED_ATTEMPTS:
+            self.locked_until = datetime.utcnow() + timedelta(minutes=LOCK_MINUTES)
+            self.failed_attempts = 0
+
+    def register_successful_login(self):
+        self.failed_attempts = 0
+        self.locked_until = None
+        self.last_login_at = datetime.utcnow()
+
+===== FILE: app/models/academic.py =====
+from datetime import datetime, timezone
+
+from app.extensions import db
+
+
+def utcnow():
+    return datetime.now(timezone.utc)
+
+
+class Department(db.Model):
+    __tablename__ = "departments"
+
+    id = db.Column(db.Integer, primary_key=True)
+    code = db.Column(db.String(10), unique=True, nullable=False)
+    name = db.Column(db.String(100), nullable=False)
+    is_active = db.Column(db.Boolean, nullable=False, default=True)
+
+    classes = db.relationship("ClassGroup", back_populates="department")
+    subjects = db.relationship("Subject", back_populates="department")
+
+
+class ClassGroup(db.Model):
+    __tablename__ = "class_groups"
+    __table_args__ = (
+        db.UniqueConstraint(
+            "department_id", "batch", "semester", "section", name="uq_class_group"
+        ),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    department_id = db.Column(
+        db.Integer, db.ForeignKey("departments.id"), nullable=False
+    )
+    batch = db.Column(db.String(9), nullable=False)
+    semester = db.Column(db.Integer, nullable=False)
+    section = db.Column(db.String(5), nullable=False, default="A")
+    class_teacher_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
+    is_active = db.Column(db.Boolean, nullable=False, default=True)
+
+    department = db.relationship("Department", back_populates="classes")
+    class_teacher = db.relationship("User", foreign_keys=[class_teacher_id])
+    students = db.relationship("Student", back_populates="class_group")
+
+    @property
+    def label(self):
+        return f"{self.department.code} Sem {self.semester} - {self.section} ({self.batch})"
+
+
+class Subject(db.Model):
+    __tablename__ = "subjects"
+
+    id = db.Column(db.Integer, primary_key=True)
+    department_id = db.Column(
+        db.Integer, db.ForeignKey("departments.id"), nullable=False
+    )
+    code = db.Column(db.String(15), unique=True, nullable=False)
+    name = db.Column(db.String(120), nullable=False)
+    semester = db.Column(db.Integer, nullable=False)
+    credits = db.Column(db.Integer, nullable=False, default=3)
+    is_active = db.Column(db.Boolean, nullable=False, default=True)
+
+    department = db.relationship("Department", back_populates="subjects")
+
+
+class Student(db.Model):
+    """Academic profile, 1:1 with a User whose role is STUDENT."""
+
+    __tablename__ = "students"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(
+        db.Integer, db.ForeignKey("users.id"), unique=True, nullable=False
+    )
+    register_no = db.Column(db.String(20), unique=True, nullable=False)
+    class_group_id = db.Column(
+        db.Integer, db.ForeignKey("class_groups.id"), nullable=False
+    )
+    phone = db.Column(db.String(15))
+    created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utcnow)
+
+    user = db.relationship("User", foreign_keys=[user_id])
+    class_group = db.relationship("ClassGroup", back_populates="students")
+
+
+class TeachingAssignment(db.Model):
+    __tablename__ = "teaching_assignments"
+    __table_args__ = (
+        db.UniqueConstraint(
+            "lecturer_id", "subject_id", "class_group_id", name="uq_teaching_assignment"
+        ),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    lecturer_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    subject_id = db.Column(db.Integer, db.ForeignKey("subjects.id"), nullable=False)
+    class_group_id = db.Column(
+        db.Integer, db.ForeignKey("class_groups.id"), nullable=False
+    )
+    is_active = db.Column(db.Boolean, nullable=False, default=True)
+
+    lecturer = db.relationship("User", foreign_keys=[lecturer_id])
+    subject = db.relationship("Subject")
+    class_group = db.relationship("ClassGroup")
+
+===== FILE: app/platform/tenant.py =====
+
+from pathlib import Path
+
+from flask import abort, g, request, session
+from sqlalchemy import create_engine
+from sqlalchemy.engine import URL
+
+from config import INSTANCE_DIR
+from app.platform.registry import find_college
+
+_engines = {}
+
+
+def get_tenant_engine(college):
+    database_path = Path(college["database_path"]).resolve()
+    allowed_directory = (INSTANCE_DIR / "colleges").resolve()
+
+    if allowed_directory not in database_path.parents:
+        abort(403)
+
+    if not database_path.is_file():
+        abort(404)
+
+    key = str(database_path)
+
+    if key not in _engines:
+        _engines[key] = create_engine(
+            URL.create("sqlite", database=key),
+            connect_args={"check_same_thread": False}
+        )
+
+    return _engines[key]
+
+
+def resolve_tenant():
+    college_code = None
+
+    if request.endpoint == "auth.login" and request.method == "POST":
+        college_code = request.form.get("college_code", "").strip().upper()
+    else:
+        college_code = session.get("college_code")
+
+    if not college_code:
+        return
+
+    college = find_college(college_code)
+
+    if not college:
+        return
+
+    g.college = college
+    g.tenant_engine = get_tenant_engine(college)
+
+===== FILE: app/platform/registry.py =====
+
+import sqlite3
+from pathlib import Path
+
+from config import INSTANCE_DIR
+
+REGISTRY_PATH = INSTANCE_DIR / "platform_registry.db"
+
+
+def initialize_registry():
+    REGISTRY_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+    with sqlite3.connect(REGISTRY_PATH) as connection:
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS colleges (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                college_code TEXT NOT NULL UNIQUE,
+                college_name TEXT NOT NULL,
+                database_path TEXT NOT NULL UNIQUE,
+                status TEXT NOT NULL DEFAULT 'ACTIVE',
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        connection.commit()
+
+
+def save_college(college_code, college_name, database_path):
+    initialize_registry()
+
+    with sqlite3.connect(REGISTRY_PATH) as connection:
+        connection.execute("""
+            INSERT INTO colleges (
+                college_code, college_name, database_path
+            )
+            VALUES (?, ?, ?)
+        """, (college_code, college_name, str(database_path)))
+        connection.commit()
+
+
+def find_college(college_code):
+    initialize_registry()
+
+    with sqlite3.connect(REGISTRY_PATH) as connection:
+        connection.row_factory = sqlite3.Row
+        row = connection.execute("""
+            SELECT * FROM colleges
+            WHERE college_code = ? AND status = 'ACTIVE'
+        """, (college_code,)).fetchone()
+
+        return dict(row) if row else None
+
+
+===== FILE: app/platform/tenant_session.py =====
+
+from flask import g, has_request_context
+from flask_sqlalchemy.session import Session
+
+
+class TenantSession(Session):
+    def get_bind(self, mapper=None, clause=None, bind=None, **kwargs):
+        if bind is not None:
+            return bind
+
+        if has_request_context():
+            tenant_engine = getattr(g, "tenant_engine", None)
+            if tenant_engine is not None:
+                return tenant_engine
+
+        return super().get_bind(
+            mapper=mapper,
+            clause=clause,
+            bind=bind,
+            **kwargs
+        )
+
+
+===== FILE: app/platform/provisioning.py =====
+
+import secrets
+import uuid
+from pathlib import Path
+
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.engine import URL
+
+from app.extensions import db
+from app.models.user import User
+import app.models
+
+from config import INSTANCE_DIR
+from app.platform.registry import save_college
+
+
+COLLEGES_DIR = INSTANCE_DIR / "colleges"
+
+
+def provision_college(college_name, principal_login_id,
+                      principal_name, principal_email, password):
+
+    COLLEGES_DIR.mkdir(parents=True, exist_ok=True)
+
+    college_code = "ARETE-" + secrets.token_hex(3).upper()
+    database_path = COLLEGES_DIR / f"{uuid.uuid4().hex}.db"
+
+    engine = create_engine(
+        URL.create("sqlite", database=str(database_path)),
+        connect_args={"check_same_thread": False}
+    )
+
+    try:
+        # Create the complete academic schema in a new database.
+        db.Model.metadata.create_all(engine)
+
+        Session = sessionmaker(bind=engine)
+
+        with Session() as session:
+            principal = User(
+                login_id=principal_login_id,
+                name=principal_name,
+                email=principal_email,
+                role="PRINCIPAL",
+                status="ACTIVE",
+                must_change_password=0
+            )
+
+            principal.set_password(password)
+
+            session.add(principal)
+            session.commit()
+
+        # Register the college only after its database is ready.
+        save_college(
+            college_code,
+            college_name,
+            database_path
+        )
+
+        return {
+            "college_code": college_code,
+            "database_path": str(database_path)
+        }
+
+    except Exception:
+        engine.dispose()
+
+        if database_path.exists():
+            database_path.unlink()
+
+        raise
+
+    finally:
+        engine.dispose()
+
+
+===== FILE: app/services/authorization.py =====
+from functools import wraps
+
+from flask import abort
+from flask_login import current_user, login_required
+
+
+def roles_required(*roles):
+    def decorator(view):
+        @wraps(view)
+        def wrapped(*args, **kwargs):
+            if current_user.role not in roles:
+                abort(403)
+            return view(*args, **kwargs)
+        return login_required(wrapped)
+    return decorator

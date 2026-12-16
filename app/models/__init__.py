@@ -10,3 +10,5 @@ from app.models.academic import (
     Department, ClassGroup, Subject, Student, TeachingAssignment,
 )
 from app.models.registration import RegistrationRequest
+
+from app.models.student_assignment import StudentAssignment, AssignmentSubmission

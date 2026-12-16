@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Student Assignments | ARETE{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div><p class="eyebrow mb-1">ACADEMIC WORK</p><h1 class="h3 mb-0">Student assignments</h1></div>
+  <a class="btn btn-dark" href="{{ url_for('assignments.create') }}">+ Create assignment</a>
+</div>
+<div class="card border-0 shadow-sm"><div class="card-body">
+  <div class="table-responsive"><table class="table align-middle">
+    <thead><tr><th>Title</th><th>Class</th><th>Subject</th><th>Lecturer</th><th>Due date</th><th>Submissions</th><th></th></tr></thead>
+    <tbody>
+    {% for item in assignments %}
+      <tr>
+        <td class="fw-semibold">{{ item.title }}</td>
+        <td>{{ item.teaching_assignment.class_group.label }}</td>
+        <td>{{ item.teaching_assignment.subject.code }} – {{ item.teaching_assignment.subject.name }}</td>
+        <td>{{ item.teaching_assignment.lecturer.name }}</td>
+        <td>{{ item.due_date.strftime('%d %b %Y') if item.due_date else 'No deadline' }}</td>
+        <td>{{ item.submissions|length }}</td>
+        <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('assignments.detail', assignment_id=item.id) }}">View</a></td>
+      </tr>
+    {% else %}<tr><td colspan="7" class="text-center text-muted py-4">No student assignments published yet.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div></div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ assignment.title }} | ARETE{% endblock %}
+{% block content %}
+<a class="text-decoration-none" href="{{ url_for('assignments.index') }}">← Back to student assignments</a>
+<div class="card border-0 shadow-sm mt-3 mb-4"><div class="card-body p-4">
+  <p class="eyebrow mb-1">PUBLISHED ASSIGNMENT</p><h1 class="h3">{{ assignment.title }}</h1>
+  <p class="text-muted">{{ assignment.teaching_assignment.class_group.label }} · {{ assignment.teaching_assignment.subject.code }} – {{ assignment.teaching_assignment.subject.name }} · {{ assignment.teaching_assignment.lecturer.name }}</p>
+  <p class="small text-muted">Due: {{ assignment.due_date.strftime('%d %b %Y') if assignment.due_date else 'No deadline' }}{% if assignment.max_marks %} · Maximum marks: {{ assignment.max_marks }}{% endif %}</p>
+  <h2 class="h5">Instructions</h2><div style="white-space: pre-wrap;">{{ assignment.instructions }}</div>
+</div></div>
+<div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h5 mb-0">Student submissions</h2><span class="badge text-bg-primary">{{ submissions|length }} submitted</span></div>
+<div class="card border-0 shadow-sm"><div class="card-body"><div class="table-responsive"><table class="table align-middle">
+  <thead><tr><th>Student</th><th>Register number</th><th>Submitted</th><th>Text answer</th><th>File</th></tr></thead>
+  <tbody>{% for submission in submissions %}<tr>
+    <td>{{ submission.student.user.name }}</td><td>{{ submission.student.register_no }}</td><td>{{ submission.submitted_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+    <td>{% if submission.answer_text %}<details><summary>View answer</summary><div class="mt-2" style="white-space: pre-wrap;">{{ submission.answer_text }}</div></details>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+    <td>{% if submission.stored_filename %}<a href="{{ url_for('assignments.download_submission', submission_id=submission.id) }}">{{ submission.original_filename or 'Download' }}</a>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+  </tr>{% else %}<tr><td colspan="5" class="text-center text-muted py-4">No students have submitted yet.</td></tr>{% endfor %}</tbody>
+</table></div></div></div>
+{% endblock %}

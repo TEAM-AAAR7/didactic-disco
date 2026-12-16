@@ -126,7 +126,10 @@
         </svg>Students</a>
       <a class="link {{ 'on' if bp == 'teaching' }}" href="{{ url_for('teaching.assignment_list') }}"><svg class="ic">
           <use href="#i-link" />
-        </svg>Assignments</a>
+        </svg>Teaching assignments</a>
+      <a class="link {{ 'on' if bp == 'assignments' }}" href="{{ url_for('assignments.index') }}"><svg class="ic">
+          <use href="#i-book" />
+        </svg>Student assignments</a>
       {% endif %}
       {% if current_user.role == 'CLASS_TEACHER' %}
       <div class="nav-label">CLASS MANAGEMENT</div>
@@ -142,6 +145,9 @@
       <a class="link {{ 'on' if bp == 'marks' }}" href="{{ url_for('marks.index') }}"><svg class="ic">
           <use href="#i-book" />
         </svg>Marks</a>
+      <a class="link {{ 'on' if bp == 'assignments' }}" href="{{ url_for('assignments.index') }}"><svg class="ic">
+          <use href="#i-layers" />
+        </svg>Student assignments</a>
       {% endif %}
       {% if current_user.role in ['HOD', 'CLASS_TEACHER'] %}
       <div class="nav-label">MONITORING</div>
@@ -164,6 +170,9 @@
       <a class="link {{ 'on' if request.endpoint == 'portal.results' }}" href="{{ url_for('portal.results') }}"><svg class="ic">
           <use href="#i-book" />
         </svg>My results</a>
+      <a class="link {{ 'on' if bp == 'assignments' }}" href="{{ url_for('assignments.mine') }}"><svg class="ic">
+          <use href="#i-layers" />
+        </svg>My assignments</a>
       <a class="link {{ 'on' if bp == 'goals' }}" href="{{ url_for('goals.index') }}"><svg class="ic">
           <use href="#i-check" />
         </svg>Study plan</a>

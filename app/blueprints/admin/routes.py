@@ -6,6 +6,28 @@ from app.extensions import db
 from app.models.user import User
 from app.services.authorization import roles_required
 
+
+
+@admin_bp.route("/users/<int:user_id>/edit", methods=["GET", "POST"])
+@roles_required("PRINCIPAL", "HOD")
+def edit_user(user_id):
+    user = db.session.get(User, user_id)
+    if user is None: abort(404)
+    if user.role not in managed_roles(): abort(403)
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        if not name or "@" not in email:
+            flash("Enter a name and a valid email.", "danger")
+        elif User.query.filter(User.email == email, User.id != user.id).first():
+            flash("That email is already used.", "danger")
+        else:
+            user.name, user.email = name, email
+            db.session.commit()
+            flash("Account updated.", "success")
+            return redirect(url_for("admin.users"))
+    return render_template("admin/user_edit.html", user=user)
+
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 def managed_roles():
     """Principal manages HODs; HOD manages staff and students."""

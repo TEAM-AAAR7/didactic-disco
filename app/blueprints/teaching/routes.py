@@ -43,10 +43,27 @@ def active_clash(subject_id, class_group_id, ignore_id=None):
 @teaching_bp.route("/")
 @roles_required("HOD")
 def assignment_list():
-    rows = TeachingAssignment.query.order_by(
-        TeachingAssignment.class_group_id, TeachingAssignment.subject_id
+    status = request.args.get("status", "all").lower()
+
+    query = TeachingAssignment.query
+
+    if status == "active":
+        query = query.filter_by(is_active=True)
+    elif status == "archived":
+        query = query.filter_by(is_active=False)
+    else:
+        status = "all"
+
+    rows = query.order_by(
+        TeachingAssignment.class_group_id,
+        TeachingAssignment.subject_id
     ).all()
-    return render_template("teaching/assignment_list.html", assignments=rows)
+
+    return render_template(
+        "teaching/assignment_list.html",
+        assignments=rows,
+        current_status=status
+    )
 
 
 @teaching_bp.route("/new", methods=["GET", "POST"])

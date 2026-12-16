@@ -23,6 +23,7 @@ from app.blueprints.goals.routes import goals_bp
 from app.blueprints.qr.routes import qr_bp
 from app.blueprints.messages.routes import messages_bp
 from app.blueprints.registration.routes import registration_bp
+from app.blueprints.assignments.routes import assignments_bp
 from app.security import init_security
 
 
@@ -64,6 +65,7 @@ def create_app(config_class=Config):
     app.register_blueprint(qr_bp)
     app.register_blueprint(messages_bp)
     app.register_blueprint(registration_bp)
+    app.register_blueprint(assignments_bp)
 
     init_security(app)
 

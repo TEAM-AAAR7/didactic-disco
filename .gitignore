@@ -12,3 +12,9 @@ PROJECT_CONTEXT.txt
 backups/
 
 *.zip
+
+# credentials / generated artifacts
+College CodeLogin IDRole.txt
+handoff_bundle.txt
+project_files.txt
+project_tree.txt

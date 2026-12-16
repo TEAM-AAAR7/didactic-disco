@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ assignment.title }} | ARETE{% endblock %}
+{% block content %}
+<a class="text-decoration-none" href="{{ url_for('assignments.mine') }}">← Back to my assignments</a>
+<div class="card border-0 shadow-sm mt-3"><div class="card-body p-4">
+  <div class="d-flex flex-wrap gap-2 mb-2"><span class="badge text-bg-light">{{ assignment.teaching_assignment.subject.code }}</span>{% if submission %}<span class="badge text-bg-success">Submitted</span>{% else %}<span class="badge text-bg-warning">Pending</span>{% endif %}</div>
+  <h1 class="h3">{{ assignment.title }}</h1>
+  <p class="text-muted">{{ assignment.teaching_assignment.subject.name }} · {{ assignment.teaching_assignment.class_group.label }} · Lecturer: {{ assignment.teaching_assignment.lecturer.name }}</p>
+  <div class="d-flex flex-wrap gap-3 small text-muted mb-4"><span>Due: {{ assignment.due_date.strftime('%d %b %Y') if assignment.due_date else 'No deadline' }}</span>{% if assignment.max_marks %}<span>Maximum marks: {{ assignment.max_marks }}</span>{% endif %}</div>
+  <h2 class="h5">Instructions</h2><div class="mb-4" style="white-space: pre-wrap;">{{ assignment.instructions }}</div>
+  {% if submission %}<div class="alert alert-success">Last submitted: {{ submission.submitted_at.strftime('%d %b %Y, %I:%M %p') }}{% if submission.original_filename %}<br>Attached file: {{ submission.original_filename }}{% endif %}</div>{% endif %}
+  {% if assignment.due_date and assignment.due_date < today %}
+    <div class="alert alert-warning mb-0">The deadline has passed. Contact your lecturer if you need an extension.</div>
+  {% else %}
+    <hr><h2 class="h5">{{ 'Update your submission' if submission else 'Submit your work' }}</h2>
+    <form method="post" enctype="multipart/form-data" action="{{ url_for('assignments.submit', assignment_id=assignment.id) }}" class="row g-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="col-12"><label class="form-label" for="answer_text">Written answer (optional if attaching a file)</label><textarea class="form-control" id="answer_text" name="answer_text" rows="6" maxlength="20000" placeholder="Type your answer here...">{{ submission.answer_text if submission else '' }}</textarea></div>
+      <div class="col-12"><label class="form-label" for="submission_file">Attach a file (optional if entering text)</label><input class="form-control" type="file" id="submission_file" name="submission_file" accept=".pdf,.doc,.docx,.txt,.rtf,.odt"><div class="form-text">Allowed: PDF, DOC, DOCX, TXT, RTF, ODT. Maximum upload size: 2 MB. Uploading a new file replaces the previous file.</div></div>
+      <div class="col-12"><button class="btn btn-dark" type="submit">{{ 'Update submission' if submission else 'Submit assignment' }}</button></div>
+    </form>
+  {% endif %}
+</div></div>
+{% endblock %}

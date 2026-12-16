@@ -223,6 +223,7 @@
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                 <button class="btn btn-sm btn-outline-primary" type="submit" onclick="return confirm('Reset this user password?')">Reset password</button>
                             </form>
+                            <a class="btn btn-sm btn-outline-dark" href="{{ url_for('admin.edit_user', user_id=u.id) }}">Edit</a>
                             <form method="post" action="{{ url_for('admin.toggle_user', user_id=u.id) }}" class="d-inline">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                 <button class="btn btn-sm btn-outline-secondary" type="submit">{{ 'Deactivate' if u.status == 'ACTIVE' else 'Activate' }}</button>
