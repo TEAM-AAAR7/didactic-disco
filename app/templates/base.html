@@ -102,6 +102,12 @@
           <use href="#i-home" />
         </svg>Dashboard</a>
 
+      {% if current_user.role == 'PRINCIPAL' %}
+      <div class="nav-label">ORGANISATION</div>
+      <a class="link {{ 'on' if bp == 'admin' }}" href="{{ url_for('admin.users') }}"><svg class="ic">
+          <use href="#i-user" />
+        </svg>HOD accounts</a>
+      {% endif %}
       {% if current_user.role == 'HOD' %}
       <div class="nav-label">DEPARTMENT</div>
       <a class="link {{ 'on' if bp == 'admin' }}" href="{{ url_for('admin.users') }}"><svg class="ic">
@@ -139,9 +145,7 @@
       {% endif %}
       {% if current_user.role in ['HOD', 'CLASS_TEACHER'] %}
       <div class="nav-label">MONITORING</div>
-      <a class="link {{ 'on' if bp == 'registration' }}" href="{{ url_for('registration.requests_list') }}"><svg class="ic">
-          <use href="#i-user" />
-        </svg>Account requests</a>
+      
       <a class="link {{ 'on' if bp == 'risk' }}" href="{{ url_for('risk.index') }}"><svg class="ic">
           <use href="#i-users" />
         </svg>At-risk students</a>
@@ -165,6 +169,7 @@
         </svg>Study plan</a>
       {% endif %}
       <div class="side-foot">
+        {% if current_user.role != 'PRINCIPAL' %}
         <div class="nav-label">UPDATES</div>
         <a class="link {{ 'on' if bp == 'announcements' }}" href="{{ url_for('announcements.index') }}"><svg class="ic">
             <use href="#i-users" />
@@ -175,6 +180,7 @@
         <a class="link {{ 'on' if bp == 'messages' }}" href="{{ url_for('messages.index') }}"><svg class="ic">
             <use href="#i-user" />
           </svg>Messages{% set mu = unread_messages() %}{% if mu %} <span class="pill pill-warn">{{ mu }}</span>{% endif %}</a>
+        {% endif %}
         <div class="who">
           <span class="avatar">{{ (current_user.name|first_name)[:1]|upper }}</span>
           <span class="who-text"><b>{{ current_user.name }}</b><small>{{ current_user.role.replace('_', ' ').title()

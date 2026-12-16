@@ -1,5 +1,5 @@
 
-from flask import Flask, request, redirect, url_for
+from flask import Flask, request, redirect, session, url_for
 from flask_login import current_user
 
 from config import Config
@@ -24,8 +24,6 @@ from app.blueprints.qr.routes import qr_bp
 from app.blueprints.messages.routes import messages_bp
 from app.blueprints.registration.routes import registration_bp
 from app.security import init_security
-from app.blueprints.registration.college_routes import college_registration_bp
-from app.platform.tenant import resolve_tenant
 
 
 def create_app(config_class=Config):
@@ -66,7 +64,6 @@ def create_app(config_class=Config):
     app.register_blueprint(qr_bp)
     app.register_blueprint(messages_bp)
     app.register_blueprint(registration_bp)
-    app.register_blueprint(college_registration_bp)
 
     init_security(app)
 
@@ -102,14 +99,11 @@ def create_app(config_class=Config):
 
         return {"hod_stats": hod_stats}
 
-        app.before_request_funcs.setdefault(None, []).insert(
-        0, resolve_tenant
-    )
+    # Separate-college mode is unfinished, so it is switched off.
+    # A cookie from that mode must never match a user in the main database.
+    @app.before_request
+    def drop_college_session():
+        if session.get("college_code"):
+            session.clear()
 
-        from app.platform.tenant import resolve_tenant
-
-    # Resolve the college database before authentication and other requests.
-    app.before_request_funcs.setdefault(None, []).insert(0, resolve_tenant)
-
-    
     return app

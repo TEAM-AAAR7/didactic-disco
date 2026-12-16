@@ -7,16 +7,20 @@ from app.models.user import User
 from app.services.authorization import roles_required
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
-VALID_ROLES = ("HOD", "CLASS_TEACHER", "LECTURER", "STUDENT")
+def managed_roles():
+    """Principal manages HODs; HOD manages staff and students."""
+    if current_user.role == "PRINCIPAL":
+        return ("HOD",)
+    return ("CLASS_TEACHER", "LECTURER", "STUDENT")
 
 @admin_bp.route("/users")
-@roles_required("HOD")
+@roles_required("PRINCIPAL", "HOD")
 def users():
-    all_users = User.query.order_by(User.role, User.login_id).all()
-    return render_template("admin/users.html", users=all_users, roles=VALID_ROLES)
+    all_users = User.query.filter(User.role.in_(managed_roles())).order_by(User.role, User.login_id).all()
+    return render_template("admin/users.html", users=all_users, roles=managed_roles())
 
 @admin_bp.route("/users/create", methods=["POST"])
-@roles_required("HOD")
+@roles_required("PRINCIPAL", "HOD")
 def create_user():
     login_id = request.form.get("login_id", "").strip()
     name = request.form.get("name", "").strip()
@@ -24,7 +28,7 @@ def create_user():
     role = request.form.get("role", "")
     if not login_id or not name or not email:
         flash("Login ID, name and email are required.", "danger"); return redirect(url_for("admin.users"))
-    if role not in VALID_ROLES:
+    if role not in managed_roles():
         flash("Invalid role.", "danger"); return redirect(url_for("admin.users"))
     temp_password = secrets.token_urlsafe(9)
     user = User(login_id=login_id, name=name, email=email, role=role, status="ACTIVE", must_change_password=1)
@@ -36,10 +40,11 @@ def create_user():
     return redirect(url_for("admin.users"))
 
 @admin_bp.route("/users/<int:user_id>/toggle", methods=["POST"])
-@roles_required("HOD")
+@roles_required("PRINCIPAL", "HOD")
 def toggle_user(user_id):
     user = db.session.get(User, user_id)
     if user is None: abort(404)
+    if user.id != current_user.id and user.role not in managed_roles(): abort(403)
     if user.id == current_user.id:
         flash("You cannot deactivate your own account.", "warning"); return redirect(url_for("admin.users"))
     user.status = "INACTIVE" if user.status == "ACTIVE" else "ACTIVE"
@@ -48,10 +53,11 @@ def toggle_user(user_id):
     return redirect(url_for("admin.users"))
 
 @admin_bp.route("/users/<int:user_id>/reset-password", methods=["POST"])
-@roles_required("HOD")
+@roles_required("PRINCIPAL", "HOD")
 def reset_user_password(user_id):
     user = db.session.get(User, user_id)
     if user is None: abort(404)
+    if user.id != current_user.id and user.role not in managed_roles(): abort(403)
     if user.id == current_user.id:
         flash("Use the change-password page to change your own password.", "warning"); return redirect(url_for("admin.users"))
     temporary = secrets.token_urlsafe(9)

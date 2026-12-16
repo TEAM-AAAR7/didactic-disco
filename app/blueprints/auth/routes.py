@@ -1,5 +1,5 @@
 
-from flask import Blueprint, render_template, request, redirect, url_for, flash, session, g
+from flask import Blueprint, render_template, request, redirect, url_for, flash, session
 from flask_login import login_user, logout_user, login_required, current_user
 from app.extensions import db
 from app.models.user import User
@@ -22,10 +22,6 @@ def password_error(password):
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        if not getattr(g, "college", None):
-            flash("Invalid college code. Please check and try again.", "danger")
-            return render_template("auth/login.html")
-
         login_id = request.form.get("login_id", "").strip()
         password = request.form.get("password", "")
 
@@ -39,7 +35,6 @@ def login():
             if user.check_password(password):
                 user.register_successful_login()
                 db.session.commit()
-                session["college_code"] = g.college["college_code"]
                 login_user(user)
 
                 if user.must_change_password:
