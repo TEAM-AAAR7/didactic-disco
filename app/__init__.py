@@ -35,10 +35,10 @@ def create_app(config_class=Config):
 
     @app.template_filter("first_name")
     def first_name(full_name):
-        parts = (full_name or "").split()
-        while len(parts) > 1 and parts[0].endswith("."):
-            parts.pop(0)
-        return parts[0] if parts else ""
+        import re
+        words = [w for w in re.split(r"[.\s]+", full_name or "") if w]
+        real = [w for w in words if len(w) > 1]
+        return (real or words or [""])[0]
 
     migrate.init_app(app, db)
     login_manager.init_app(app)

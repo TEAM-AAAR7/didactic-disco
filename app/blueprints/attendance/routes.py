@@ -10,10 +10,9 @@ from app.models.user import User
 from app.services.authorization import roles_required
 
 attendance_bp = Blueprint("attendance", __name__, url_prefix="/attendance")
-
 STATUSES = ("PRESENT", "ABSENT", "OD")
 PERIODS = range(1, 9)
-MAX_BACKDATE_DAYS = 7
+MAX_BACKDATE_DAYS = 3
 
 
 def own_assignment_or_404(assignment_id):

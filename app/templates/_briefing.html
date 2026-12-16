@@ -1,0 +1,32 @@
+{% set events = upcoming_events(3) %}
+<section class="card p-4 mb-4" id="briefing" aria-label="Today's briefing">
+  <p class="eyebrow">YOUR BRIEFING</p>
+  <p class="brief-line" id="brief-hello">Hello, {{ current_user.name|first_name }}.</p>
+  {% if overall is defined and overall.pct is defined and overall.pct is not none %}
+  <p class="brief-line">Your attendance is {{ overall.pct }}%.</p>
+  {% endif %}
+  {% for e in events %}
+  <p class="brief-line">{{ e.kind.title() }}: {{ e.title }} on {{ e.event_date.strftime('%d %b') }}{% if e.start_time %} at {{ e.start_time.strftime('%I:%M %p') }}{% endif %}.</p>
+  {% else %}
+  <p class="brief-line">No exams or events coming up.</p>
+  {% endfor %}
+  {% if ann_fresh %}<p class="brief-line">You have {{ ann_fresh|length }} new announcement(s).</p>{% endif %}
+</section>
+<script>
+(function () {
+  var hour = new Date().getHours();
+  var hello = document.getElementById("brief-hello");
+  hello.textContent = hello.textContent.replace("Hello",
+    hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var lines = [].slice.call(document.querySelectorAll(".brief-line"));
+  var texts = lines.map(function (l) { var t = l.textContent; l.textContent = ""; return t; });
+  var i = 0, n = 0;
+  (function type() {
+    if (i >= lines.length) return;
+    lines[i].textContent = texts[i].slice(0, ++n);
+    if (n >= texts[i].length) { i++; n = 0; }
+    setTimeout(type, n ? 22 : 250);
+  })();
+})();
+</script>

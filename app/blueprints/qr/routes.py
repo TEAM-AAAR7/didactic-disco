@@ -83,7 +83,7 @@ def token(window_id):
     raw, ttl = qr_service.issue_token(window)
     scan_url = url_for("qr.scan", token=raw, _external=True)
     svg = segno.make(scan_url, error="m").svg_inline(
-        scale=6, border=2, dark="#000000", light="#ffffff"
+               omitsize=True, border=2, dark="#000000", light="#ffffff"
     )
     return jsonify(closed=False, svg=svg, ttl=ttl, scanned=scanned, total=total)
 
