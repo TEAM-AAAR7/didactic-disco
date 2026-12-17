@@ -10,14 +10,13 @@
   .cz-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left .15s; }
   .cz-switch:checked { background: #b8912f; }
   .cz-switch:checked::after { left: 23px; }
-  .cz-move { width: 38px; height: 38px; border: 1px solid rgba(128,128,128,.4); border-radius: 10px; background: transparent; color: inherit; cursor: pointer; }
-  .cz-move:disabled { opacity: .25; cursor: default; }
+  .cz-pos { width: 84px; flex: none; }
   .cz-actions { display: flex; flex-direction: column; gap: 12px; }
 </style>
 
 <div class="cz">
   <h1 class="auth-title">Customize dashboard</h1>
-  <p class="auth-sub">Switch boxes on or off. Use the arrows to change their order.</p>
+  <p class="auth-sub">Switch boxes on or off, and choose the position of each. 1 is at the top.</p>
 
   <form method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -26,9 +25,12 @@
       <div class="cz-row">
         <input class="cz-switch" type="checkbox" name="show" value="{{ key }}" id="show-{{ key }}" {{ 'checked' if key not in hidden }}>
         <label class="cz-name" for="show-{{ key }}">{{ labels[key] }}</label>
-        <input type="hidden" name="pos_{{ key }}" value="{{ loop.index }}">
-        <button class="cz-move" type="button" data-dir="up" aria-label="Move {{ labels[key] }} up">&uarr;</button>
-        <button class="cz-move" type="button" data-dir="down" aria-label="Move {{ labels[key] }} down">&darr;</button>
+        <select class="form-select cz-pos" name="pos_{{ key }}" aria-label="Position of {{ labels[key] }}">
+                    {% set row = loop.index %}
+          {% for n in range(1, order|length + 1) %}
+          <option value="{{ n }}" {{ 'selected' if n == row }}>{{ n }}</option>
+          {% endfor %}
+        </select>
       </div>
       {% endfor %}
     </div>
@@ -42,23 +44,16 @@
 <script>
 (function () {
   var list = document.getElementById("cz-list");
-  function refresh() {
-    var rows = list.querySelectorAll(".cz-row");
-    rows.forEach(function (row, i) {
-      row.querySelector("input[type=hidden]").value = i + 1;
-      row.querySelector("[data-dir=up]").disabled = i === 0;
-      row.querySelector("[data-dir=down]").disabled = i === rows.length - 1;
+  list.addEventListener("change", function (e) {
+    if (!e.target.matches(".cz-pos")) return;
+    var row = e.target.closest(".cz-row");
+    var target = Number(e.target.value) - 1;
+    list.removeChild(row);
+    list.insertBefore(row, list.children[target] || null);
+    list.querySelectorAll(".cz-pos").forEach(function (select, i) {
+      select.value = i + 1;
     });
-  }
-  list.addEventListener("click", function (e) {
-    var button = e.target.closest(".cz-move");
-    if (!button) return;
-    var row = button.closest(".cz-row");
-    if (button.dataset.dir === "up") list.insertBefore(row, row.previousElementSibling);
-    else list.insertBefore(row.nextElementSibling, row);
-    refresh();
   });
-  refresh();
 })();
 </script>
 {% endblock %}
