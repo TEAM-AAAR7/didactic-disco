@@ -3,10 +3,10 @@ from datetime import date, timedelta
 
 from flask import Blueprint, abort, render_template, g
 from flask_login import current_user, login_required
-
+from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 from app.extensions import db
 from app.models import Assessment, AttendanceSession, Student, TeachingAssignment, User
-from app.services import announcement_service, attendance_service, calculations
+from app.services import announcement_service, attendance_service, calculations, preference_service
 
 dashboard_bp = Blueprint("dashboard", __name__)
 
@@ -122,8 +122,36 @@ def home():
         context = teaching_context()
     elif current_user.role == "STUDENT":
         context = student_context()
+        order, hidden = preference_service.get_layout(current_user)
+        context["widgets"] = [k for k in order if k not in hidden]
 
-    if current_user.role != "PRINCIPAL":
+    # Don't mark announcements as read if the student has hidden them
+    show_news = "announcements" in context.get("widgets", ["announcements"])
+    if current_user.role != "PRINCIPAL" and show_news:
         context.update(announcement_context())
 
     return render_template(template, **context)
+
+
+@dashboard_bp.route("/customize", methods=["GET", "POST"])
+@login_required
+def customize():
+    labels = preference_service.WIDGETS.get(current_user.role)
+    if labels is None:
+        abort(403)
+
+    if request.method == "POST":
+        if request.form.get("reset"):
+            preference_service.save_layout(current_user, list(labels), {})
+        else:
+            positions = {k: request.form.get(f"pos_{k}", type=int) for k in labels}
+            preference_service.save_layout(
+                current_user, request.form.getlist("show"), positions
+            )
+        flash("Dashboard updated.", "success")
+        return redirect(url_for("dashboard.home"))
+
+    order, hidden = preference_service.get_layout(current_user)
+    return render_template(
+        "dashboard/customize.html", labels=labels, order=order, hidden=hidden
+    )

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Customize Dashboard | ARETE{% endblock %}
+{% block content %}
+<h1 class="auth-title">Customize dashboard</h1>
+<p class="auth-sub">Tick what you want to see. Position 1 appears first.</p>
+
+<form method="post" class="auth-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% for key in order %}
+  <div class="d-flex align-items-center gap-3 mb-3">
+    <input class="form-check-input" type="checkbox" name="show" value="{{ key }}"
+           id="show-{{ key }}" {{ 'checked' if key not in hidden }}>
+    <label class="form-check-label flex-grow-1" for="show-{{ key }}">{{ labels[key] }}</label>
+    <input class="form-control" style="width:80px" type="number" name="pos_{{ key }}"
+           min="1" max="{{ order|length }}" value="{{ loop.index }}" aria-label="Position of {{ labels[key] }}">
+  </div>
+  {% endfor %}
+  <button class="btn btn-dark w-100 mb-2" type="submit">Save</button>
+  <button class="btn btn-outline-secondary w-100" type="submit" name="reset" value="1">Reset to default</button>
+</form>
+{% endblock %}
