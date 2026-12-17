@@ -1,4 +1,4 @@
-{% set my_tasks = my_open_tasks() %}
+{% set my_tasks = my_open_tasks(goals_limit|default(3)) %}
 <h2 class="section-title">My study plan</h2>
 {% if my_tasks %}
 <table class="table align-middle mb-2">

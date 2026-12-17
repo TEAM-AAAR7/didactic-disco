@@ -30,7 +30,8 @@ WIDGETS = {
 # box -> (allowed choices, default). 0 means "All".
 COUNTS = {
     "announcements": ((3, 5, 10), 3),
-    "upcoming": ((3, 5, 10), 5),
+        "upcoming": ((3, 5, 10), 5),
+    "goals": ((3, 5, 10), 3),
     "assignments": ((3, 5, 10), 3),
     "classes": ((3, 5, 10, 0), 0),
 }

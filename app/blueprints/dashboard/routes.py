@@ -150,6 +150,8 @@ def home():
     if "upcoming" in counts:
         rows = schedule_service.visible_events(current_user).limit(counts["upcoming"]).all()
         context["upcoming_list"] = rows
+        if "goals" in counts:
+            context["goals_limit"] = counts["goals"]
     if counts.get("classes"):
         context["assignments"] = context["assignments"][:counts["classes"]]
     if "assignments" in counts and context.get("student"):
