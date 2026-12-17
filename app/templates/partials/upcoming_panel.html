@@ -1,4 +1,4 @@
-{% set up = upcoming_events() %}
+{% set up = upcoming_list if upcoming_list is defined else upcoming_events() %}
 {% if up %}
 <h2 class="section-title">Coming up</h2>
 <table class="table align-middle mb-2">

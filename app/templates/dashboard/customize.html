@@ -11,6 +11,8 @@
   .cz-switch:checked { background: #b8912f; }
   .cz-switch:checked::after { left: 23px; }
   .cz-pos { width: 84px; flex: none; }
+  .cz-row { flex-wrap: wrap; }
+  .cz-count { width: 130px; flex: none; }
   .cz-actions { display: flex; flex-direction: column; gap: 12px; }
 </style>
 
@@ -25,6 +27,13 @@
       <div class="cz-row">
         <input class="cz-switch" type="checkbox" name="show" value="{{ key }}" id="show-{{ key }}" {{ 'checked' if key not in hidden }}>
         <label class="cz-name" for="show-{{ key }}">{{ labels[key] }}</label>
+        {% if key in counts %}
+        <select class="form-select cz-count" name="count_{{ key }}" aria-label="How many in {{ labels[key] }}">
+          {% for c in choices[key][0] %}
+          <option value="{{ c }}" {{ 'selected' if c == counts[key] }}>{{ 'Show all' if c == 0 else 'Show ' ~ c }}</option>
+          {% endfor %}
+        </select>
+        {% endif %}
         <select class="form-select cz-pos" name="pos_{{ key }}" aria-label="Position of {{ labels[key] }}">
                     {% set row = loop.index %}
           {% for n in range(1, order|length + 1) %}

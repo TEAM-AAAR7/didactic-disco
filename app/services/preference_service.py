@@ -22,8 +22,34 @@ WIDGETS = {
         "goals": "Study goals",
         "stats": "Attendance, CGPA and status",
         "record": "My record links",
+        "assignments": "Pending assignments",
     },
 }
+
+
+# box -> (allowed choices, default). 0 means "All".
+COUNTS = {
+    "announcements": ((3, 5, 10), 3),
+    "upcoming": ((3, 5, 10), 5),
+    "assignments": ((3, 5, 10), 3),
+    "classes": ((3, 5, 10, 0), 0),
+}
+
+
+def get_counts(user):
+    _ensure_table()
+    row = db.session.get(UserPreference, user.id)
+    try:
+        saved = json.loads(row.layout).get("counts", {}) if row else {}
+    except ValueError:
+        saved = {}
+    result = {}
+    for key in WIDGETS.get(user.role, {}):
+        if key in COUNTS:
+            choices, default = COUNTS[key]
+            value = saved.get(key)
+            result[key] = value if value in choices else default
+    return result
 
 
 def _ensure_table():
@@ -45,7 +71,7 @@ def get_layout(user):
     return order, hidden
 
 
-def save_layout(user, shown, positions):
+def save_layout(user, shown, positions, counts=None):
     _ensure_table()
     allowed = list(WIDGETS.get(user.role, {}))
     order = sorted(allowed, key=lambda k: (positions.get(k) or 99, allowed.index(k)))
@@ -54,6 +80,7 @@ def save_layout(user, shown, positions):
         row = UserPreference(user_id=user.id)
         db.session.add(row)
     row.layout = json.dumps(
-        {"order": order, "hidden": [k for k in allowed if k not in shown]}
+        {"order": order, "hidden": [k for k in allowed if k not in shown],
+         "counts": counts or {}}
     )
     db.session.commit()

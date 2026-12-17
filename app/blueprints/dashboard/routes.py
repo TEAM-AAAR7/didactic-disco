@@ -3,10 +3,12 @@ from datetime import date, timedelta
 
 from flask import Blueprint, abort, render_template, g
 from flask_login import current_user, login_required
+from sqlalchemy import or_
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 from app.extensions import db
+from app.models import AssignmentSubmission, StudentAssignment
 from app.models import Assessment, AttendanceSession, Student, TeachingAssignment, User
-from app.services import announcement_service, attendance_service, calculations, preference_service
+from app.services import schedule_service, announcement_service, attendance_service, calculations, preference_service
 
 dashboard_bp = Blueprint("dashboard", __name__)
 
@@ -19,8 +21,8 @@ ROLE_TEMPLATES = {
 }
 
 
-def announcement_context():
-    items = announcement_service.visible_announcements(current_user).limit(3).all()
+def announcement_context(limit=3):
+    items = announcement_service.visible_announcements(current_user).limit(limit).all()
     fresh = announcement_service.unread_ids(current_user) & {a.id for a in items}
     announcement_service.mark_read(current_user, fresh)
     return {"ann_items": items, "ann_fresh": fresh}
@@ -107,6 +109,23 @@ def principal_context():
     }
 
 
+def pending_work(student, limit):
+    """Published, not yet submitted, not past the due date."""
+    return (
+        StudentAssignment.query.join(TeachingAssignment)
+        .filter(
+            TeachingAssignment.class_group_id == student.class_group_id,
+            TeachingAssignment.is_active.is_(True),
+            StudentAssignment.is_published.is_(True),
+            or_(StudentAssignment.due_date.is_(None), StudentAssignment.due_date >= date.today()),
+            ~StudentAssignment.submissions.any(AssignmentSubmission.student_id == student.id),
+        )
+        .order_by(StudentAssignment.due_date.is_(None), StudentAssignment.due_date)
+        .limit(limit)
+        .all()
+    )
+
+
 @dashboard_bp.route("/")
 @login_required
 def home():
@@ -127,10 +146,19 @@ def home():
         order, hidden = preference_service.get_layout(current_user)
         context["widgets"] = [k for k in order if k not in hidden]
 
+    counts = preference_service.get_counts(current_user)
+    if "upcoming" in counts:
+        rows = schedule_service.visible_events(current_user).limit(counts["upcoming"]).all()
+        context["upcoming_list"] = rows
+    if counts.get("classes"):
+        context["assignments"] = context["assignments"][:counts["classes"]]
+    if "assignments" in counts and context.get("student"):
+        context["pending_work"] = pending_work(context["student"], counts["assignments"])
+
     # Don't mark announcements as read if the student has hidden them
     show_news = "announcements" in context.get("widgets", ["announcements"])
     if current_user.role != "PRINCIPAL" and show_news:
-        context.update(announcement_context())
+        context.update(announcement_context(counts.get("announcements", 3)))
 
     return render_template(template, **context)
 
@@ -147,13 +175,16 @@ def customize():
             preference_service.save_layout(current_user, list(labels), {})
         else:
             positions = {k: request.form.get(f"pos_{k}", type=int) for k in labels}
+            chosen = {k: request.form.get(f"count_{k}", type=int) for k in preference_service.COUNTS}
             preference_service.save_layout(
-                current_user, request.form.getlist("show"), positions
+                current_user, request.form.getlist("show"), positions, chosen
             )
         flash("Dashboard updated.", "success")
         return redirect(url_for("dashboard.home"))
 
     order, hidden = preference_service.get_layout(current_user)
     return render_template(
-        "dashboard/customize.html", labels=labels, order=order, hidden=hidden
+        "dashboard/customize.html", labels=labels, order=order, hidden=hidden,
+        counts=preference_service.get_counts(current_user),
+        choices=preference_service.COUNTS,
     )

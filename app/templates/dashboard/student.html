@@ -49,6 +49,14 @@
     {% if overall.status == 'OK' %}
       <p class="text-muted">You can still miss {{ overall.can_miss }} classes and stay above {{ threshold }}%.</p>
     {% endif %}
+  {% elif widget == 'assignments' and student %}
+    <h2 class="section-title">Pending assignments</h2>
+    {% for a in pending_work %}
+      <p><a href="{{ url_for('assignments.detail', assignment_id=a.id) }}"><b>{{ a.title }}</b></a>
+      <span class="text-muted small">{% if a.due_date %}Due {{ a.due_date.strftime('%d %b') }}{% else %}No due date{% endif %}</span></p>
+    {% else %}
+      <p class="text-muted">Nothing pending.</p>
+    {% endfor %}
   {% elif widget == 'record' %}
     <h2 class="section-title">My record</h2>
     <div class="actions">
