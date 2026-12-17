@@ -4,6 +4,18 @@ from app.extensions import db
 from app.models import UserPreference
 
 WIDGETS = {
+    "HOD": {
+        "announcements": "Announcements", "upcoming": "Upcoming events",
+        "stats": "Department numbers", "manage": "Manage links",
+    },
+    "CLASS_TEACHER": {
+        "announcements": "Announcements", "upcoming": "Upcoming events",
+        "stats": "Teaching numbers", "actions": "Quick actions", "classes": "My classes",
+    },
+    "LECTURER": {
+        "announcements": "Announcements", "upcoming": "Upcoming events",
+        "stats": "Teaching numbers", "actions": "Quick actions", "classes": "My classes",
+    },
     "STUDENT": {
         "announcements": "Announcements",
         "upcoming": "Upcoming events",

@@ -1,21 +1,64 @@
 {% extends "base.html" %}
 {% block title %}Customize Dashboard | ARETE{% endblock %}
 {% block content %}
-<h1 class="auth-title">Customize dashboard</h1>
-<p class="auth-sub">Tick what you want to see. Position 1 appears first.</p>
+<style>
+  .cz { max-width: 560px; margin: 0 auto; }
+  .cz-list { display: flex; flex-direction: column; gap: 14px; margin: 24px 0; }
+  .cz-row { display: flex; align-items: center; gap: 16px; padding: 18px 20px; border: 1px solid rgba(128,128,128,.3); border-radius: 14px; }
+  .cz-name { flex: 1; font-weight: 600; cursor: pointer; margin: 0; }
+  .cz-switch { appearance: none; width: 44px; height: 24px; border-radius: 24px; background: rgba(128,128,128,.4); position: relative; cursor: pointer; flex: none; }
+  .cz-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left .15s; }
+  .cz-switch:checked { background: #b8912f; }
+  .cz-switch:checked::after { left: 23px; }
+  .cz-move { width: 38px; height: 38px; border: 1px solid rgba(128,128,128,.4); border-radius: 10px; background: transparent; color: inherit; cursor: pointer; }
+  .cz-move:disabled { opacity: .25; cursor: default; }
+  .cz-actions { display: flex; flex-direction: column; gap: 12px; }
+</style>
 
-<form method="post" class="auth-form">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  {% for key in order %}
-  <div class="d-flex align-items-center gap-3 mb-3">
-    <input class="form-check-input" type="checkbox" name="show" value="{{ key }}"
-           id="show-{{ key }}" {{ 'checked' if key not in hidden }}>
-    <label class="form-check-label flex-grow-1" for="show-{{ key }}">{{ labels[key] }}</label>
-    <input class="form-control" style="width:80px" type="number" name="pos_{{ key }}"
-           min="1" max="{{ order|length }}" value="{{ loop.index }}" aria-label="Position of {{ labels[key] }}">
-  </div>
-  {% endfor %}
-  <button class="btn btn-dark w-100 mb-2" type="submit">Save</button>
-  <button class="btn btn-outline-secondary w-100" type="submit" name="reset" value="1">Reset to default</button>
-</form>
+<div class="cz">
+  <h1 class="auth-title">Customize dashboard</h1>
+  <p class="auth-sub">Switch boxes on or off. Use the arrows to change their order.</p>
+
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="cz-list" id="cz-list">
+      {% for key in order %}
+      <div class="cz-row">
+        <input class="cz-switch" type="checkbox" name="show" value="{{ key }}" id="show-{{ key }}" {{ 'checked' if key not in hidden }}>
+        <label class="cz-name" for="show-{{ key }}">{{ labels[key] }}</label>
+        <input type="hidden" name="pos_{{ key }}" value="{{ loop.index }}">
+        <button class="cz-move" type="button" data-dir="up" aria-label="Move {{ labels[key] }} up">&uarr;</button>
+        <button class="cz-move" type="button" data-dir="down" aria-label="Move {{ labels[key] }} down">&darr;</button>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="cz-actions">
+      <button class="btn btn-dark btn-lg" type="submit">Save</button>
+      <button class="btn btn-outline-secondary" type="submit" name="reset" value="1">Reset to default</button>
+    </div>
+  </form>
+</div>
+
+<script>
+(function () {
+  var list = document.getElementById("cz-list");
+  function refresh() {
+    var rows = list.querySelectorAll(".cz-row");
+    rows.forEach(function (row, i) {
+      row.querySelector("input[type=hidden]").value = i + 1;
+      row.querySelector("[data-dir=up]").disabled = i === 0;
+      row.querySelector("[data-dir=down]").disabled = i === rows.length - 1;
+    });
+  }
+  list.addEventListener("click", function (e) {
+    var button = e.target.closest(".cz-move");
+    if (!button) return;
+    var row = button.closest(".cz-row");
+    if (button.dataset.dir === "up") list.insertBefore(row, row.previousElementSibling);
+    else list.insertBefore(row.nextElementSibling, row);
+    refresh();
+  });
+  refresh();
+})();
+</script>
 {% endblock %}

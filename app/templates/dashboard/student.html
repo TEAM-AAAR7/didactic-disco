@@ -21,7 +21,9 @@
   </div>
 {% endif %}
 
+<div class="dash">
 {% for widget in widgets %}
+<div class="dash-block">
   {% if widget == 'announcements' %}
     {% include "partials/announcements_panel.html" %}
   {% elif widget == 'upcoming' %}
@@ -56,5 +58,7 @@
       <a class="action" href="{{ url_for('assignments.mine') }}"><svg class="ic"><use href="#i-layers"/></svg><h3>My assignments</h3><p>Read assignment instructions, deadlines and submit your work.</p></a>
     </div>
   {% endif %}
+</div>
 {% endfor %}
+</div>
 {% endblock %}

@@ -9,16 +9,24 @@
   <h1>Welcome back, {{ current_user.name|first_name }}.</h1>
   <p>Set up your classes, subjects and staff. Lecturers take attendance from there.</p>
 </section>
+<p class="text-end"><a class="btn btn-outline-secondary btn-sm" href="{{ url_for('dashboard.customize') }}">Customize dashboard</a></p>
+<div class="dash">
+{% for widget in widgets %}
+{% if widget == 'announcements' %}<div class="dash-block">
 {% include "partials/announcements_panel.html" %}
+</div>{% endif %}
+{% if widget == 'upcoming' %}<div class="dash-block">
 {% include "partials/upcoming_panel.html" %}
-
+</div>{% endif %}
+{% if widget == 'stats' %}<div class="dash-block">
 <div class="stats">
   <div class="stat"><small>Students</small><b data-count="{{ s.students }}">{{ s.students }}</b></div>
   <div class="stat"><small>Classes</small><b data-count="{{ s.classes }}">{{ s.classes }}</b></div>
   <div class="stat"><small>Subjects</small><b data-count="{{ s.subjects }}">{{ s.subjects }}</b></div>
   <div class="stat"><small>Assignments</small><b data-count="{{ s.assignments }}">{{ s.assignments }}</b></div>
 </div>
-
+</div>{% endif %}
+{% if widget == 'manage' %}<div class="dash-block">
 <h2 class="section-title">Manage</h2>
 <div class="actions">
   <a class="action" href="{{ url_for('admin.users') }}"><svg class="ic"><use href="#i-users"/></svg><h3>Users</h3><p>Create staff logins, reset passwords, deactivate accounts.</p></a>
@@ -27,5 +35,8 @@
   <a class="action" href="{{ url_for('students.student_list') }}"><svg class="ic"><use href="#i-user"/></svg><h3>Students</h3><p>Add one by one or import a whole class from CSV.</p></a>
   <a class="action" href="{{ url_for('teaching.assignment_list') }}"><svg class="ic"><use href="#i-link"/></svg><h3>Assignments</h3><p>Decide who teaches which subject to which class.</p></a>
     <a class="action" href="{{ url_for('risk.index') }}"><svg class="ic"><use href="#i-users"/></svg><h3>At-risk students</h3><p>See who is falling behind on attendance or marks.</p></a>
+</div>
+</div>{% endif %}
+{% endfor %}
 </div>
 {% endblock %}

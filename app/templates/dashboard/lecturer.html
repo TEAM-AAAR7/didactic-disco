@@ -7,21 +7,30 @@
   <h1>Welcome back, {{ current_user.name|first_name }}.</h1>
   <p>Mark attendance, create assessments and enter marks for your classes.</p>
 </section>
+<p class="text-end"><a class="btn btn-outline-secondary btn-sm" href="{{ url_for('dashboard.customize') }}">Customize dashboard</a></p>
+<div class="dash">
+{% for widget in widgets %}
+{% if widget == 'announcements' %}<div class="dash-block">
 {% include "partials/announcements_panel.html" %}
+</div>{% endif %}
+{% if widget == 'upcoming' %}<div class="dash-block">
 {% include "partials/upcoming_panel.html" %}
-
+</div>{% endif %}
+{% if widget == 'stats' %}<div class="dash-block">
 <div class="stats">
   <div class="stat"><small>My classes</small><b>{{ t_stats.classes }}</b></div>
   <div class="stat"><small>Active assessments</small><b>{{ t_stats.assessments }}</b></div>
   <div class="stat"><small>Sessions this week</small><b>{{ t_stats.sessions_week }}</b></div>
 </div>
-
+</div>{% endif %}
+{% if widget == 'actions' %}<div class="dash-block">
 <h2 class="section-title">Quick actions</h2>
 <div class="actions">
   <a class="action" href="{{ url_for('attendance.my_classes') }}"><svg class="ic"><use href="#i-check"/></svg><h3>Attendance</h3><p>Pick a class, set the period, mark absentees, save.</p></a>
   <a class="action" href="{{ url_for('marks.index') }}"><svg class="ic"><use href="#i-book"/></svg><h3>Marks</h3><p>Create assessments and enter marks for your classes.</p></a>
 </div>
-
+</div>{% endif %}
+{% if widget == 'classes' %}<div class="dash-block">
 <h2 class="section-title">My classes</h2>
 <table class="table align-middle">
   <thead><tr><th>Class</th><th>Subject</th><th></th></tr></thead>
@@ -41,4 +50,7 @@
   {% endfor %}
   </tbody>
 </table>
+</div>{% endif %}
+{% endfor %}
+</div>
 {% endblock %}

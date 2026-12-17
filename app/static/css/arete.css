@@ -433,3 +433,7 @@ body{font-family:Inter,-apple-system,'Segoe UI',sans-serif}
 .content .sr.sr{opacity:0;translate:0 60px;scale:.94;filter:blur(10px);transition:opacity .6s,filter .6s,translate .8s cubic-bezier(.2,.9,.25,1),scale .8s cubic-bezier(.2,.9,.25,1),transform .4s,box-shadow .3s}
 .content .sr.sr.in{opacity:1;translate:none;scale:none;filter:none}
 @media print{.content .sr.sr{opacity:1;translate:none;scale:none;filter:none}}
+.dash{display:flex;flex-direction:column;gap:48px;margin-top:24px}
+.dash-block>*{margin-top:0!important;margin-bottom:0!important}
+.dash-block>.section-title,.dash-block>.text-muted{margin-bottom:20px!important}
+.dash .stats,.dash .actions{gap:24px}

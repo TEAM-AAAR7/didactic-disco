@@ -122,6 +122,8 @@ def home():
         context = teaching_context()
     elif current_user.role == "STUDENT":
         context = student_context()
+
+    if current_user.role in preference_service.WIDGETS:
         order, hidden = preference_service.get_layout(current_user)
         context["widgets"] = [k for k in order if k not in hidden]
 
