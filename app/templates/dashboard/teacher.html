@@ -7,6 +7,7 @@
   <h1>Welcome back, {{ current_user.name|first_name }}.</h1>
   <p>Teach your classes and keep an eye on students who are falling behind.</p>
 </section>
+  <a class="action" href="{{ url_for('students.student_list') }}"><svg class="ic"><use href="#i-user"/></svg><h3>Students</h3><p>Add and edit students in your class.</p></a>
 <p class="text-end"><a class="btn btn-outline-secondary btn-sm" href="{{ url_for('dashboard.customize') }}">Customize dashboard</a></p>
 <div class="dash">
 {% for widget in widgets %}
