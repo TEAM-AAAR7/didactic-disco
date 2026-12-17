@@ -4,6 +4,10 @@ from app.extensions import db
 from app.models import UserPreference
 
 WIDGETS = {
+    "PRINCIPAL": {
+        "college": "Institution card", "metrics": "Institution numbers",
+        "overview": "Institution overview",
+    },
     "HOD": {
         "announcements": "Announcements", "upcoming": "Upcoming events",
         "stats": "Department numbers", "manage": "Manage links",

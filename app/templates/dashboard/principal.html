@@ -432,8 +432,10 @@
         </div>
     </header>
 
-    <!-- Institution identity -->
-    <section class="p-hero">
+    <p class="text-end"><a class="btn btn-outline-secondary btn-sm" href="{{ url_for('dashboard.customize') }}">Customize dashboard</a></p>
+{% for widget in widgets %}
+{% if widget == 'college' %}
+<section class="p-hero">
         <div class="p-hero-content">
             <p class="p-hero-label">YOUR INSTITUTION</p>
 
@@ -449,9 +451,9 @@
             </div>
         </div>
     </section>
-
-    <!-- Metrics -->
-    <section>
+{% endif %}
+{% if widget == 'metrics' %}
+<section>
         <div class="p-section-heading">
             <div>
                 <h3>Institutional snapshot</h3>
@@ -511,9 +513,9 @@
 
         </div>
     </section>
-
-    <!-- Institutional management -->
-    <section>
+{% endif %}
+{% if widget == 'overview' %}
+<section>
         <div class="p-section-heading">
             <div>
                 <h3>Institutional overview</h3>
@@ -579,8 +581,10 @@
 
         </div>
     </section>
+{% endif %}
+{% endfor %}
 
-    <footer class="p-footer">
+<footer class="p-footer">
         ARETE STAY.AHEAD · Institutional Performance Workspace
     </footer>
 
