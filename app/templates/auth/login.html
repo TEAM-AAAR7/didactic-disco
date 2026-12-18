@@ -67,11 +67,12 @@
         </button>
 
     </form>
-
+    {% if not principal_exists %}
     <div class="auth-footer">
         <p>New organisation?</p>
         <a href="{{ url_for('registration.register') }}">Set up Principal account</a>
     </div>
+    {% endif %}
 
 </div>
 

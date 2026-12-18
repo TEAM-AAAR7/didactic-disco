@@ -51,3 +51,12 @@ def register():
                 return redirect(url_for("auth.login"))
 
     return render_template("registration/register.html", form=request.form)
+
+
+@registration_bp.app_context_processor
+def inject_principal_flag():
+    try:
+        exists = User.query.filter_by(role="PRINCIPAL").first() is not None
+    except Exception:
+        exists = True
+    return {"principal_exists": exists}
