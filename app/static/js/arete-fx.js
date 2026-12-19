@@ -16,7 +16,7 @@
     if (ended) return;
     ended = true;
     intro.classList.add("fx-out");
-    root.classList.remove("fx-hold");
+    root.classList.remove("fx-hold");          /* page content starts rising now */
     setTimeout(function () {
       intro.remove();
       root.classList.remove("fx-intro-on");

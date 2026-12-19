@@ -3,8 +3,8 @@
   --fx-ease:cubic-bezier(.2,.7,.2,1);
   --fx-gold:#c9962b;
   --fx-navy:#0b1f3a;
-  --fx-intro-bg:#faf7f0;
-  --fx-intro-ink:#0b1f3a;
+  --fx-intro-bg:#faf7f0;   /* cream. For the black intro use #000 */
+  --fx-intro-ink:#0b1f3a;  /* navy.  For the black intro use #fff */
 }
 
 /* ---------- intro ---------- */
@@ -12,6 +12,7 @@
   position:fixed;inset:0;z-index:2000;display:none;place-items:center;
   background:var(--fx-intro-bg);color:var(--fx-intro-ink);
   text-align:center;cursor:pointer;overflow:hidden;
+  /* failsafe: if JS never runs, hide itself after 4s */
   animation:fx-failsafe .01s linear 4s forwards;
 }
 html.fx-intro-on .fx-intro{display:grid}
@@ -47,7 +48,7 @@ html.fx-intro-on .fx-intro{display:grid}
 }
 @keyframes fx-fade{from{opacity:0}}
 
-/* ---------- page reveal ---------- */
+/* ---------- page reveal (starts when the intro lets go) ---------- */
 html:not(.fx-hold) .content > *{
   animation:fx-rise .5s var(--fx-ease) backwards;
 }
@@ -58,7 +59,7 @@ html:not(.fx-hold) .content > *:nth-child(5){animation-delay:.20s}
 html:not(.fx-hold) .content > *:nth-child(n+6){animation-delay:.25s}
 @keyframes fx-rise{from{opacity:0;transform:translateY(14px)}}
 
-/* ---------- page-to-page fade (Chrome/Edge) ---------- */
+/* ---------- page-to-page fade (Chrome/Edge; ignored elsewhere) ---------- */
 @view-transition{navigation:auto}
 ::view-transition-old(root){animation:.12s ease both fx-out}
 ::view-transition-new(root){animation:.2s ease both fx-in}
