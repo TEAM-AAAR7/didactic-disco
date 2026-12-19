@@ -16,12 +16,32 @@
       document.documentElement.setAttribute("data-bs-theme", t);
     })();
   </script>
-    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  {# FX: decide if the ARETE intro plays (once per tab, logged-in pages only) #}
+  {% if current_user.is_authenticated %}
+  <script>
+    try {
+      if (!sessionStorage.getItem("fx-intro") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        sessionStorage.setItem("fx-intro", "1");
+        document.documentElement.classList.add("fx-intro-on", "fx-hold");
+      }
+    } catch (e) { }
+  </script>
+  {% endif %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='vendor/inter-font.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/arete.css') }}">
+  {# FX: must stay AFTER arete.css #}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/arete-fx.css') }}">
 </head>
 
 <body>
+  {# FX: intro splash (logged-in users only) #}
+  {% if current_user.is_authenticated %}
+  <div class="fx-intro" id="fx-intro" aria-hidden="true">
+    <div class="fx-line"></div>
+    <div><h2>ARETE</h2><p>STAY.AHEAD</p></div>
+  </div>
+  {% endif %}
 
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-home" viewBox="0 0 24 24">
@@ -244,6 +264,8 @@
 
   <script src="{{ url_for('static', filename='js/arete.js') }}"></script>
   <script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+  {# FX: intro control #}
+  <script src="{{ url_for('static', filename='js/arete-fx.js') }}" defer></script>
 </body>
 
 </html>

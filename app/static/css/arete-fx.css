@@ -1,0 +1,71 @@
+/* ARETE fx — intro + page motion. Only transform/opacity are animated. */
+:root{
+  --fx-ease:cubic-bezier(.2,.7,.2,1);
+  --fx-gold:#c9962b;
+  --fx-navy:#0b1f3a;
+  --fx-intro-bg:#faf7f0;
+  --fx-intro-ink:#0b1f3a;
+}
+
+/* ---------- intro ---------- */
+.fx-intro{
+  position:fixed;inset:0;z-index:2000;display:none;place-items:center;
+  background:var(--fx-intro-bg);color:var(--fx-intro-ink);
+  text-align:center;cursor:pointer;overflow:hidden;
+  animation:fx-failsafe .01s linear 4s forwards;
+}
+html.fx-intro-on .fx-intro{display:grid}
+.fx-intro.fx-out{opacity:0;pointer-events:none;transition:opacity .6s ease}
+@keyframes fx-failsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
+
+.fx-line{
+  position:absolute;top:50%;left:2.5vw;width:95vw;height:2px;
+  background:var(--fx-gold);transform-origin:50% 50%;
+  box-shadow:0 0 24px 4px rgba(201,150,43,.55);
+  animation:fx-line 1.8s ease .15s both;
+}
+@keyframes fx-line{
+  0%{transform:scaleX(0);opacity:1}
+  50%{transform:scaleX(.74);opacity:1}
+  100%{transform:scaleX(1);opacity:0}
+}
+
+.fx-intro h2{
+  position:relative;margin:0 -.35em 0 0;
+  font-size:clamp(34px,9vw,84px);font-weight:700;letter-spacing:.35em;
+  background:linear-gradient(100deg,var(--fx-intro-ink) 35%,var(--fx-gold) 50%,var(--fx-intro-ink) 65%) 200% 0/250% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:fx-title 1.4s var(--fx-ease) both,fx-shine 1.8s ease .4s both;
+}
+@keyframes fx-title{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes fx-shine{to{background-position:-100% 0}}
+
+.fx-intro p{
+  position:relative;margin:16px 0 0;letter-spacing:.6em;font-size:12px;
+  color:var(--fx-gold);font-weight:600;
+  animation:fx-fade 1.2s ease .9s both;
+}
+@keyframes fx-fade{from{opacity:0}}
+
+/* ---------- page reveal ---------- */
+html:not(.fx-hold) .content > *{
+  animation:fx-rise .5s var(--fx-ease) backwards;
+}
+html:not(.fx-hold) .content > *:nth-child(2){animation-delay:.05s}
+html:not(.fx-hold) .content > *:nth-child(3){animation-delay:.10s}
+html:not(.fx-hold) .content > *:nth-child(4){animation-delay:.15s}
+html:not(.fx-hold) .content > *:nth-child(5){animation-delay:.20s}
+html:not(.fx-hold) .content > *:nth-child(n+6){animation-delay:.25s}
+@keyframes fx-rise{from{opacity:0;transform:translateY(14px)}}
+
+/* ---------- page-to-page fade (Chrome/Edge) ---------- */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:.12s ease both fx-out}
+::view-transition-new(root){animation:.2s ease both fx-in}
+@keyframes fx-out{to{opacity:0}}
+@keyframes fx-in{from{opacity:0}}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
+}
